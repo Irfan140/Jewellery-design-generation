@@ -41,11 +41,16 @@ def add(source, kind="code"):
 add("""# RingFIR · SD 1.5 LoRA
 Import this notebook, attach the extracted ringfir_training dataset, enable Internet and select one GPU.
 The first run tests two optimizer updates, saves an adapter and compares it with the base model.
+Use MODE="smoke" with TUNE=True to test CLIP selection. MODE="tune" runs only the search.
+To train with a saved winner, set MODE="train", TUNE=False and PARAMS to best_params.json.
 Change MODE to "train" for a full run. Save a Kaggle version with outputs to keep checkpoints.
 The code snapshot below is built from the project's src and configs folders. No GitHub publication is required.""", "markdown")
-add('''MODE = "smoke"  # "smoke", "train" or "resume"
+add('''MODE = "smoke"  # "smoke", "tune", "train" or "resume"
 USE_DAGSHUB = False  # enable after attaching all three MLFLOW secrets
-TUNE = False  # optional three additional trials before a fresh full run
+TUNE = False  # True runs a search before training or tests CLIP in smoke mode
+TRIALS = 4
+TRIAL_STEPS = 200
+PARAMS = ""  # saved best_params.json for tuned training or resume
 RESUME = ""  # /kaggle/input/.../outputs/latest.pt
 DATA = ""  # leave empty to discover the dataset
 TOTAL_STEPS = 1200
@@ -64,6 +69,8 @@ gpu_check = """
 import torch
 if not torch.cuda.is_available():
     raise RuntimeError("PyTorch cannot access CUDA. Enable a Kaggle GPU.")
+if tuple(map(int, torch.__version__.split(".")[:2])) < (2, 6):
+    print("Use PyTorch 2.6 or newer for the CLIP tuning workflow.")
 print(f"PyTorch training device: {torch.cuda.get_device_name(0)} (cuda:0)")
 print(f"Available GPUs: {torch.cuda.device_count()}. This pipeline uses one.")
 """
@@ -97,32 +104,63 @@ def run(script, *args):
                    cwd=project, check=True)
 
 run("train.py", "--check")''')
-add('''assert MODE in {"smoke", "train", "resume"}
+add('''assert MODE in {"smoke", "train", "resume", "tune"}
+if TUNE or PARAMS or MODE == "tune":
+    run_check = "import torch; assert tuple(map(int, torch.__version__.split('.')[:2])) >= (2,6), 'CLIP requires PyTorch >= 2.6'"
+    subprocess.run([sys.executable, "-c", run_check], check=True)
 if MODE == "resume" and not Path(RESUME).is_file():
     raise ValueError("Set RESUME to your previous latest.pt")
+study = work / "tuning"
 out = work / ("smoke" if MODE == "smoke" else "outputs")
 if MODE == "smoke" and (out / "latest.pt").exists():
     import tempfile
     out = Path(tempfile.mkdtemp(prefix="smoke-", dir=work))
-print("Run directory", out)
-if TUNE and MODE == "train":
-    study = work / "tuning"
-    run("tune.py", "--output", study)
-    LR = json.loads((study / "best_params.json").read_text())["learning_rate"]
-options = ["--output", out, "--steps", 2 if MODE == "smoke" else TOTAL_STEPS]
-if MODE == "resume":
-    options.extend(["--resume", RESUME])
-if LR is not None:
-    options.extend(["--lr", LR])
-run("train.py", *options)''')
-add("""## Compare designs
-The top row uses the base model. The bottom row uses the best validation adapter with identical prompts and seeds. Two updates only test the code path. Judge design quality after training.""", "markdown")
+if MODE == "train" and (out / "latest.pt").exists():
+    raise FileExistsError("Use a fresh session for a new training run or resume the existing checkpoint.")
+params = PARAMS
+if MODE == "tune" or (TUNE and MODE == "train"):
+    run("tune.py", "--output", study, "--trials", TRIALS, "--steps", TRIAL_STEPS)
+    params = study / "best_params.json"
+    print(params.read_text())
+if MODE != "tune":
+    options = ["--output", out, "--steps", 2 if MODE == "smoke" else TOTAL_STEPS]
+    if MODE == "resume":
+        options.extend(["--resume", RESUME])
+    if params:
+        options.extend(["--params", params])
+    if TUNE and MODE == "smoke":
+        options.append("--select")
+    if LR is not None:
+        options.extend(["--lr", LR])
+    run("train.py", *options)''')
+add('''## Compare designs
+Tuning displays trial metrics. Other modes compare the base model with the selected adapter, falling back to the validation winner for ordinary training. The CLIP comparison uses strength 0.8.''', "markdown")
 add('''from IPython.display import Image, display
-run("evaluate.py", "--adapter", out / "best", "--output", out / "evaluation")
-display(Image(filename=str(out / "loss.png")))
-display(Image(filename=str(out / "evaluation/comparison.png")))
-print("Adapter", out / "best")
-print("Resume checkpoint", out / "latest.pt")''')
+if MODE == "tune":
+    import pandas as pd
+    display(pd.read_csv(study / "trials.csv").sort_values("selection_score", ascending=False))
+    result = json.loads((study / "best_params.json").read_text())
+    folder = study / f"trial-{result['trial']}"
+    display(Image(filename=str(folder / f"selection-{result['screening_step']}.png")))
+else:
+    selected = (out / "selection.json").is_file() and bool(params or (MODE == "smoke" and TUNE))
+    adapter = out / ("selected" if selected else "best")
+    run("evaluate.py", "--adapter", adapter, "--output", out / "evaluation",
+        "--strength", 0.8 if selected else 1.0)
+    display(Image(filename=str(out / "loss.png")))
+    display(Image(filename=str(out / "evaluation/comparison.png")))
+    print("Adapter", adapter)
+    print("Resume checkpoint", out / "latest.pt")''')
+add('''import shutil
+from IPython.display import FileLink, display
+folders = [study] if MODE == "tune" else [out]
+if TUNE and MODE == "train":
+    folders.append(study)
+for folder in folders:
+    filename = "RingFIR_tuning" if folder == study else f"RingFIR_SD15_LoRA_{2 if MODE=='smoke' else TOTAL_STEPS}_steps"
+    archive = shutil.make_archive(str(work / filename), "zip", root_dir=work, base_dir=folder.name)
+    print(archive)
+    display(FileLink(os.path.relpath(archive)))''')
 notebook = dict(cells=cells, nbformat=4, nbformat_minor=5,
                 metadata={"kernelspec": {"name":"python3", "display_name":"Python 3", "language":"python"}})
 Path("kaggle/kaggle_train.ipynb").write_text(json.dumps(notebook, indent=1))

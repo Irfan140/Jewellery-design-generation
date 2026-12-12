@@ -1,3 +1,4 @@
+import gc
 import hashlib
 import json
 import math
@@ -47,10 +48,17 @@ def fit(cfg, train, val, resume=None, name="train"):
         opt = torch.optim.AdamW(params, lr=cfg["learning_rate"])
         scaler = torch.amp.GradScaler("cuda")
         step, history, best = 0, [], float("inf")
+        rank_adapters = cfg.get("selection", {}).get("enabled", False)
+        candidates = []
         if resume:
             step, history, best = checkpoint.restore(resume, pipe.unet, opt, scaler, signature)
             if step >= cfg["max_steps"]:
                 raise ValueError("Increase --steps beyond the saved optimizer step")
+            if rank_adapters:
+                for item in history:
+                    folder = Path(resume).parent / "candidates" / str(item["step"])
+                    if "val_loss" in item and folder.is_dir():
+                        candidates.append((item["step"], item["val_loss"], folder))
             previous = Path(resume).parent / "best"
             if previous.is_dir() and previous.resolve() != (out / "best").resolve():
                 shutil.copytree(previous, out / "best", dirs_exist_ok=True)
@@ -90,6 +98,10 @@ def fit(cfg, train, val, resume=None, name="train"):
                 if not math.isfinite(score):
                     raise FloatingPointError("Non-finite validation loss")
                 metrics["val_loss"] = score
+                if rank_adapters:
+                    folder = out / "candidates" / str(step)
+                    export(pipe, folder)
+                    candidates.append((step, score, folder))
                 if score < best:
                     export(pipe, out / "best")
                     best = score
@@ -104,4 +116,11 @@ def fit(cfg, train, val, resume=None, name="train"):
         plot(history, out)
         for file in ("history.json", "loss.png", "best/pytorch_lora_weights.safetensors"):
             log.call("log_artifact", str(out / file))
+        if rank_adapters:
+            # Release the training models before loading inference and CLIP.
+            del pipe, opt, scheduler, params, stream, loss
+            gc.collect()
+            torch.cuda.empty_cache()
+            from src.tuning.selection import select
+            return select(cfg, out, candidates, log)["selection_score"]
         return history[-1]["val_loss"]

@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 from pathlib import Path
 
@@ -13,6 +14,13 @@ def load(path="configs/train.yaml"):
     return config
 
 
+def apply_params(cfg, params):
+    cfg["model"].update(rank=params["rank"], alpha=params["alpha"])
+    cfg["gradient_accumulation"] = params["gradient_accumulation"]
+    cfg["learning_rate"] = params["learning_rate"]
+    cfg["selection"]["enabled"] = True
+
+
 def arguments(tuning=False):
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/train.yaml")
@@ -24,6 +32,8 @@ def arguments(tuning=False):
     if tuning:
         parser.add_argument("--trials", type=int)
     else:
+        parser.add_argument("--select", action="store_true")
+        parser.add_argument("--params", help="Optuna best_params.json from tune.py")
         parser.add_argument("--resume")
         parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
@@ -32,6 +42,10 @@ def arguments(tuning=False):
     cfg["output_dir"] = args.output or cfg["output_dir"]
     if args.no_mlflow:
         cfg["mlflow"]["enabled"] = False
+    if not tuning and args.select:
+        cfg["selection"]["enabled"] = True
+    if not tuning and args.params:
+        apply_params(cfg, json.loads(Path(args.params).read_text()))
     if args.lr is not None:
         cfg["learning_rate"] = args.lr
     if args.steps is not None:

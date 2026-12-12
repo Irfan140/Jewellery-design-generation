@@ -32,6 +32,8 @@ def tracking(cfg, out, name):
         log.client = mlflow
     try:
         log.call("log_params", dict(base=cfg["model"]["base"], rank=cfg["model"]["rank"],
+                 alpha=cfg["model"].get("alpha", cfg["model"]["rank"]),
+                 effective_batch=cfg["batch_size"] * cfg["gradient_accumulation"],
                  learning_rate=cfg["learning_rate"], seed=cfg["seed"],
                  batch_size=cfg["batch_size"], accumulation=cfg["gradient_accumulation"],
                  max_steps=cfg["max_steps"], resolution=cfg["data"]["resolution"]))

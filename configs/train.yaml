@@ -15,10 +15,28 @@ mlflow:
   enabled: true
   experiment_name: ringfir-sd15-lora
 tuning:
-  trials: 3
-  steps: 100
+  trials: 4
+  steps: 200
+  ranks: [4, 8, 16]
+  alpha_ratios: [0.5, 1.0, 2.0]
+  accumulation: [2, 4]
+  validate_every: 100
   min_lr: 0.00003
   max_lr: 0.0002
+selection:
+  enabled: false
+  model: openai/clip-vit-base-patch32
+  revision: 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268
+  strength: 0.8
+  loss_weight: 0.1
+  seeds: [312, 608]
+  prompts:
+    - A pair of gold-tone long chain earrings with tiny star charms.
+    - A pair of gold-tone flower stud earrings with red centers.
+    - A pair of gold-tone jhumkas with green bead fringes.
+    - A pair of gold-tone twisted double hoop earrings.
+    - A pair of gold-tone leaf earrings with openwork veins.
+    - A pair of gold-tone square earrings with blue stones.
 evaluation:
   steps: 25
   guidance: 7.0

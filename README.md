@@ -33,7 +33,7 @@ The code uses the MLflow client directly as in the GAN project. It logs run para
 | history.json and loss.png | Per-update training loss and periodic validation loss |
 | evaluation/ | Base and adapted sample grid and prompts |
 
-Keep the whole output folder, including `best/`. Files written to the live session can disappear if the session ends before outputs are saved. For shorter sessions, lower TOTAL_STEPS, save a version, then attach the saved notebook output as input. Set MODE to "resume", RESUME to the attached latest.pt path and TOTAL_STEPS to a **larger cumulative target**. Keep the same data, model, seed, learning rate and accumulation settings. A moved dataset is fine. If tuned, set LR from the saved config. Each checkpoint replaces the previous latest.pt every 100 updates and at completion. Only load checkpoints you trust.
+Keep the whole output folder, including `best/`. Files written to the live session can disappear if the session ends before outputs are saved. For shorter sessions, lower TOTAL_STEPS, save a version, then attach the saved notebook output as input. Set MODE to "resume", RESUME to the attached latest.pt path and TOTAL_STEPS to a **larger cumulative target**. Keep the same data, model, seed, learning rate and accumulation settings. A moved dataset is fine. For a tuned run, attach the same best_params.json and set PARAMS to its path. Keep LR unset unless you previously overrode it. Each checkpoint replaces the previous latest.pt every 100 updates and at completion. Only load checkpoints you trust.
 
 ### Settings and layout
 
@@ -42,7 +42,30 @@ Keep the whole output folder, including `best/`. Files written to the live sessi
 - `configs/train.yaml` controls AdamW, learning rate 0.0001, batch size 1, accumulation 4, checkpoint intervals, prompts, tracking and tuning. Training uses FP16 mixed precision and gradient checkpointing. The VAE and trainable weights use FP32.
 - `src/data`, `src/models`, `src/training`, `src/tracking`, `src/tuning`, `src/evaluation` and `src/utils` contain the reusable implementation.
 - Validation estimates denoising MSE on the same 24 held-out examples with fixed noise every 200 steps and at the end. Set validation_images to 129 to use the complete split. This loss is a proxy for visual quality.
-- Optional `TUNE = True` runs three sequential Optuna learning-rate trials of 100 steps each before fresh training. It adds GPU time. Trial results persist in tuning/study.db and tuning/best_params.json. Use a new study directory when changing the data or search space.
+
+## Optuna and CLIP checkpoint selection
+
+Use the original training dataset and a fresh GPU session. The notebook includes the code. Enable Internet and use PyTorch 2.6 or newer. DagsHub uses the same secrets as baseline training.
+
+1. Set `MODE = "smoke"` and `TUNE = True` to run two updates and exercise CLIP selection. Confirm that the selection grid, selection.json and selected adapter appear.
+2. Switch to `MODE = "tune"` and run from the settings cell. Four sequential 200-update trials run by default. This mode stops after the search. Download RingFIR_tuning.zip. Running it again adds TRIALS new attempts to the same SQLite study.
+3. Inspect trials.csv, each trial's selection.json and selection grids. Check shape, detail, symmetry and fidelity. The question is whether the winner improves on trial 0, which uses the baseline hyperparameters for the same short budget.
+4. For full training set `MODE = "train"`, `TUNE = False`, `LR = None` and `PARAMS = "/kaggle/working/tuning/best_params.json"` in the same session. In a new session use the attached file path. Set TOTAL_STEPS to 1200 for the initial comparison. Setting TUNE to True in train mode runs another search and then trains automatically.
+5. Save the selected adapter and the original validation winner. Evaluate both on fresh prompts and seeds. Keep the existing 1,200-step baseline for comparison.
+
+### Search and selection
+
+Optuna searches log learning rates from 0.00003 to 0.0002, rank 4/8/16, alpha-to-rank ratios 0.5/1/2 and accumulation 2/4 with microbatch 1. Trials have equal optimizer-step budgets. Accumulation 4 sees twice the images of accumulation 2. Four attempts are a screening run. Use more trials if you have GPU time. The sampler starts with three startup trials including the baseline.
+
+Training duration is selected among exported validation checkpoints. Trials compare steps 100 and 200. Full runs compare every 200 updates and the final step. After training the pipeline frees training weights, reloads saved adapters and generates six prompts at two fixed seeds each. This adds 96 images for four default trials. Tuning prompts and seeds differ from the earlier benchmark. The CLIP revision is pinned in configs/train.yaml.
+
+For each image, subtract the highest cosine similarity to another tuning prompt from similarity to its assigned prompt. The score to maximize is mean CLIP margin minus 0.1 times validation MSE. The weight is a configurable heuristic. Inspect mean cosine, retrieval rate, loss and the grids individually. CLIP can miss fine geometry and pair symmetry. The scores are specific to this prompt set and cannot be compared numerically with the ten-prompt benchmark.
+
+- **selected/** contains the highest-scoring adapter. Alpha scaling is folded into the exported weights. Use adapter strength 0.8 for the same inference conditions.
+- **best/** remains the minimum-loss adapter. **final/** is the last adapter. **latest.pt** resumes training at the last saved optimizer step.
+- **candidates/** holds the scored adapters. Keep this directory for comparisons when resuming. Missing earlier candidates are excluded.
+- **best_params.json** transfers learning rate, rank, alpha and gradient accumulation. The screening step is recorded for reference. Full training chooses its own duration.
+- **study.db** preserves the search. Keep the full tuning directory when moving a study between sessions. An incompatible data split or configuration requires a new directory.
 
 ## Development
 
@@ -58,7 +81,9 @@ python -m unittest discover -s tests
 The following commands require CUDA. Set RINGFIR_ROOT or pass --data to change the dataset folder. Set MLFLOW_TRACKING_URI and credentials via .env for remote logging, or use --no-mlflow to disable logging.
 
 ```bash
-python tune.py --output outputs/tuning --trials 3 --steps 100
+python tune.py --output tuning --trials 4 --steps 200
+python train.py --params tuning/best_params.json --output tuned --steps 1200
+python evaluate.py --adapter tuned/selected --output tuned/evaluation --strength 0.8
 python train.py --output outputs --steps 1200
 python train.py --output outputs --resume outputs/latest.pt --steps 1600
 python evaluate.py --adapter outputs/best --prompt "Gold-tone earrings with open butterfly wings and clear stones"

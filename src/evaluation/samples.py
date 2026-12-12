@@ -26,6 +26,7 @@ def compare(cfg, adapter, out, prompts):
     for row in range(2):
         if row:
             load_adapter(pipe, adapter)
+            pipe.set_adapters("ringfir", adapter_weights=options.get("strength", 1.0))
         for i, prompt in enumerate(prompts):
             gen = torch.Generator("cuda").manual_seed(cfg["seed"] + i)
             image = pipe(prompt, generator=gen, height=size, width=size,

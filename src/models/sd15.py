@@ -27,7 +27,7 @@ def build(config):
         module.requires_grad_(False).eval()
     pipe.vae.float()
     pipe.unet.add_adapter(LoraConfig(
-        r=config["rank"], lora_alpha=config["rank"], init_lora_weights="gaussian",
+        r=config["rank"], lora_alpha=config.get("alpha", config["rank"]), init_lora_weights="gaussian",
         target_modules=config["targets"],
     ))
     for param in pipe.unet.parameters():
@@ -39,9 +39,20 @@ def build(config):
     return pipe, noise
 
 
+def portable_weights(weights, config):
+    """Diffusers exports omit PEFT alpha. Fold alpha/r into each B matrix."""
+    ratio = config.lora_alpha / config.r
+    if ratio == 1:
+        return weights
+    if not any(".lora_B." in k for k in weights):
+        raise ValueError("Cannot apply LoRA scaling without B matrices")
+    return {k: v * ratio if ".lora_B." in k else v for k, v in weights.items()}
+
+
 def export(pipe, folder):
     from diffusers.utils import convert_state_dict_to_diffusers
     from peft import get_peft_model_state_dict
 
-    weights = convert_state_dict_to_diffusers(get_peft_model_state_dict(pipe.unet))
+    state = get_peft_model_state_dict(pipe.unet)
+    weights = convert_state_dict_to_diffusers(portable_weights(state, pipe.unet.peft_config["default"]))
     pipe.save_lora_weights(str(folder), unet_lora_layers=weights, safe_serialization=True)
