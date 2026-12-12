@@ -1,0 +1,271 @@
+id,prompt,seed,checkpoint,strength,file,prompt_match,pair_symmetry,detail,geometry,overall
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,0,0,p01_seed44_scale0.png,4,5,4,5,4.5
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,1200,0.5,p01_seed44_scale0.5.png,4,2,3,2,2.75
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,1200,0.7,p01_seed44_scale0.7.png,3,3,3,3,3
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,1200,0.8,p01_seed44_scale0.8.png,2,3,3,2,2.5
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,1200,1.0,p01_seed44_scale1.0.png,4,4,4,4,4
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,2400,0.5,p01_seed44_scale0.5.png,4,4,4,4,4
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,2400,0.7,p01_seed44_scale0.7.png,3,4,3,3,3.25
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,2400,0.8,p01_seed44_scale0.8.png,3,3,3,2,2.75
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,2400,1.0,p01_seed44_scale1.0.png,2,3,3,2,2.5
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,0,0,p01_seed123_scale0.png,2,2,3,2,2.25
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,1200,0.5,p01_seed123_scale0.5.png,3,5,4,4,4
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,1200,0.7,p01_seed123_scale0.7.png,3,3,3,3,3
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,1200,0.8,p01_seed123_scale0.8.png,3,4,3,4,3.5
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,1200,1.0,p01_seed123_scale1.0.png,3,5,3,4,3.75
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,2400,0.5,p01_seed123_scale0.5.png,3,4,3,3,3.25
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,2400,0.7,p01_seed123_scale0.7.png,3,4,4,3,3.5
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,2400,0.8,p01_seed123_scale0.8.png,3,5,4,5,4.25
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,2400,1.0,p01_seed123_scale1.0.png,3,5,5,4,4.25
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,0,0,p01_seed789_scale0.png,3,4,4,4,3.75
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,1200,0.5,p01_seed789_scale0.5.png,3,5,4,4,4
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,1200,0.7,p01_seed789_scale0.7.png,2,4,4,3,3.25
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,1200,0.8,p01_seed789_scale0.8.png,2,3,4,3,3
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,1200,1.0,p01_seed789_scale1.0.png,3,4,5,4,4
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,2400,0.5,p01_seed789_scale0.5.png,3,4,4,4,3.75
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,2400,0.7,p01_seed789_scale0.7.png,2,4,4,3,3.25
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,2400,0.8,p01_seed789_scale0.8.png,2,4,4,3,3.25
+1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,2400,1.0,p01_seed789_scale1.0.png,1,4,4,3,3
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,0,0,p02_seed44_scale0.png,4,3,5,4,4
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,1200,0.5,p02_seed44_scale0.5.png,4,4,5,4,4.25
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,1200,0.7,p02_seed44_scale0.7.png,4,4,5,4,4.25
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,1200,0.8,p02_seed44_scale0.8.png,4,4,5,4,4.25
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,1200,1.0,p02_seed44_scale1.0.png,4,4,5,4,4.25
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,2400,0.5,p02_seed44_scale0.5.png,4,3,5,4,4
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,2400,0.7,p02_seed44_scale0.7.png,4,4,5,4,4.25
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,2400,0.8,p02_seed44_scale0.8.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,2400,1.0,p02_seed44_scale1.0.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,0,0,p02_seed123_scale0.png,4,3,4,3,3.5
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,1200,0.5,p02_seed123_scale0.5.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,1200,0.7,p02_seed123_scale0.7.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,1200,0.8,p02_seed123_scale0.8.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,1200,1.0,p02_seed123_scale1.0.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,2400,0.5,p02_seed123_scale0.5.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,2400,0.7,p02_seed123_scale0.7.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,2400,0.8,p02_seed123_scale0.8.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,2400,1.0,p02_seed123_scale1.0.png,5,5,5,5,5
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,0,0,p02_seed789_scale0.png,4,4,5,4,4.25
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,1200,0.5,p02_seed789_scale0.5.png,4,4,5,4,4.25
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,1200,0.7,p02_seed789_scale0.7.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,1200,0.8,p02_seed789_scale0.8.png,4,5,4,4,4.25
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,1200,1.0,p02_seed789_scale1.0.png,4,5,4,5,4.5
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,2400,0.5,p02_seed789_scale0.5.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,2400,0.7,p02_seed789_scale0.7.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,2400,0.8,p02_seed789_scale0.8.png,4,5,5,5,4.75
+2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,2400,1.0,p02_seed789_scale1.0.png,4,5,5,5,4.75
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,0,0,p03_seed44_scale0.png,4,4,5,4,4.25
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,1200,0.5,p03_seed44_scale0.5.png,5,3,5,3,4
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,1200,0.7,p03_seed44_scale0.7.png,5,4,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,1200,0.8,p03_seed44_scale0.8.png,5,4,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,1200,1.0,p03_seed44_scale1.0.png,5,5,5,5,5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,2400,0.5,p03_seed44_scale0.5.png,5,3,5,3,4
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,2400,0.7,p03_seed44_scale0.7.png,5,4,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,2400,0.8,p03_seed44_scale0.8.png,4,4,4,4,4
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,2400,1.0,p03_seed44_scale1.0.png,4,4,4,4,4
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,0,0,p03_seed123_scale0.png,4,4,5,3,4
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,1200,0.5,p03_seed123_scale0.5.png,5,3,5,4,4.25
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,1200,0.7,p03_seed123_scale0.7.png,5,4,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,1200,0.8,p03_seed123_scale0.8.png,5,4,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,1200,1.0,p03_seed123_scale1.0.png,5,5,5,5,5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,2400,0.5,p03_seed123_scale0.5.png,4,3,5,4,4
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,2400,0.7,p03_seed123_scale0.7.png,5,4,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,2400,0.8,p03_seed123_scale0.8.png,5,4,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,2400,1.0,p03_seed123_scale1.0.png,4,4,5,4,4.25
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,0,0,p03_seed789_scale0.png,3,4,5,4,4
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,1200,0.5,p03_seed789_scale0.5.png,4,5,5,5,4.75
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,1200,0.7,p03_seed789_scale0.7.png,4,5,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,1200,0.8,p03_seed789_scale0.8.png,4,5,5,4,4.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,1200,1.0,p03_seed789_scale1.0.png,3,4,4,3,3.5
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,2400,0.5,p03_seed789_scale0.5.png,3,4,4,4,3.75
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,2400,0.7,p03_seed789_scale0.7.png,4,4,5,4,4.25
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,2400,0.8,p03_seed789_scale0.8.png,4,4,4,4,4
+3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,2400,1.0,p03_seed789_scale1.0.png,4,4,4,3,3.75
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,0,0,p04_seed44_scale0.png,5,5,5,5,5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,1200,0.5,p04_seed44_scale0.5.png,5,5,5,5,5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,1200,0.7,p04_seed44_scale0.7.png,5,4,5,4,4.5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,1200,0.8,p04_seed44_scale0.8.png,5,4,5,4,4.5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,1200,1.0,p04_seed44_scale1.0.png,5,5,5,5,5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,2400,0.5,p04_seed44_scale0.5.png,5,5,5,5,5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,2400,0.7,p04_seed44_scale0.7.png,4,4,5,4,4.25
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,2400,0.8,p04_seed44_scale0.8.png,4,4,5,4,4.25
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,2400,1.0,p04_seed44_scale1.0.png,4,4,5,4,4.25
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,0,0,p04_seed123_scale0.png,3,1,4,2,2.5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,1200,0.5,p04_seed123_scale0.5.png,4,1,4,3,3
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,1200,0.7,p04_seed123_scale0.7.png,3,1,4,3,2.75
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,1200,0.8,p04_seed123_scale0.8.png,3,4,4,4,3.75
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,1200,1.0,p04_seed123_scale1.0.png,3,4,4,4,3.75
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,2400,0.5,p04_seed123_scale0.5.png,4,1,4,3,3
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,2400,0.7,p04_seed123_scale0.7.png,3,1,4,3,2.75
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,2400,0.8,p04_seed123_scale0.8.png,2,3,4,2,2.75
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,2400,1.0,p04_seed123_scale1.0.png,3,3,4,2,3
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,0,0,p04_seed789_scale0.png,4,5,5,4,4.5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,1200,0.5,p04_seed789_scale0.5.png,4,5,4,4,4.25
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,1200,0.7,p04_seed789_scale0.7.png,4,5,5,4,4.5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,1200,0.8,p04_seed789_scale0.8.png,4,5,5,4,4.5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,1200,1.0,p04_seed789_scale1.0.png,4,5,5,4,4.5
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,2400,0.5,p04_seed789_scale0.5.png,4,4,4,3,3.75
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,2400,0.7,p04_seed789_scale0.7.png,4,5,4,3,4
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,2400,0.8,p04_seed789_scale0.8.png,4,5,4,4,4.25
+4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,2400,1.0,p04_seed789_scale1.0.png,4,5,5,4,4.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,0,0,p05_seed44_scale0.png,3,5,4,4,4
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,1200,0.5,p05_seed44_scale0.5.png,4,5,5,4,4.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,1200,0.7,p05_seed44_scale0.7.png,5,5,5,5,5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,1200,0.8,p05_seed44_scale0.8.png,4,5,5,5,4.75
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,1200,1.0,p05_seed44_scale1.0.png,2,5,4,4,3.75
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,2400,0.5,p05_seed44_scale0.5.png,4,5,5,4,4.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,2400,0.7,p05_seed44_scale0.7.png,5,5,5,5,5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,2400,0.8,p05_seed44_scale0.8.png,5,5,5,5,5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,2400,1.0,p05_seed44_scale1.0.png,3,5,4,4,4
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,0,0,p05_seed123_scale0.png,4,5,4,5,4.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,1200,0.5,p05_seed123_scale0.5.png,4,5,4,5,4.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,1200,0.7,p05_seed123_scale0.7.png,4,5,5,5,4.75
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,1200,0.8,p05_seed123_scale0.8.png,3,5,4,5,4.25
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,1200,1.0,p05_seed123_scale1.0.png,2,3,4,4,3.25
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,2400,0.5,p05_seed123_scale0.5.png,3,5,5,5,4.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,2400,0.7,p05_seed123_scale0.7.png,3,5,5,5,4.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,2400,0.8,p05_seed123_scale0.8.png,3,3,5,5,4
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,2400,1.0,p05_seed123_scale1.0.png,3,3,4,4,3.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,0,0,p05_seed789_scale0.png,3,4,4,3,3.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,1200,0.5,p05_seed789_scale0.5.png,3,5,4,4,4
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,1200,0.7,p05_seed789_scale0.7.png,3,5,4,3,3.75
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,1200,0.8,p05_seed789_scale0.8.png,3,5,4,3,3.75
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,1200,1.0,p05_seed789_scale1.0.png,4,5,5,5,4.75
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,2400,0.5,p05_seed789_scale0.5.png,3,5,4,4,4
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,2400,0.7,p05_seed789_scale0.7.png,3,5,4,4,4
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,2400,0.8,p05_seed789_scale0.8.png,4,5,5,4,4.5
+5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,2400,1.0,p05_seed789_scale1.0.png,4,5,5,4,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,0,0,p06_seed44_scale0.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,1200,0.5,p06_seed44_scale0.5.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,1200,0.7,p06_seed44_scale0.7.png,5,4,4,5,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,1200,0.8,p06_seed44_scale0.8.png,5,4,4,4,4.25
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,1200,1.0,p06_seed44_scale1.0.png,5,5,4,4,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,2400,0.5,p06_seed44_scale0.5.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,2400,0.7,p06_seed44_scale0.7.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,2400,0.8,p06_seed44_scale0.8.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,2400,1.0,p06_seed44_scale1.0.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,0,0,p06_seed123_scale0.png,3,4,4,4,3.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,1200,0.5,p06_seed123_scale0.5.png,4,5,5,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,1200,0.7,p06_seed123_scale0.7.png,4,5,5,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,1200,0.8,p06_seed123_scale0.8.png,4,5,4,5,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,1200,1.0,p06_seed123_scale1.0.png,4,5,4,5,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,2400,0.5,p06_seed123_scale0.5.png,4,5,4,5,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,2400,0.7,p06_seed123_scale0.7.png,4,5,4,5,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,2400,0.8,p06_seed123_scale0.8.png,4,5,4,4,4.25
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,2400,1.0,p06_seed123_scale1.0.png,4,5,4,4,4.25
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,0,0,p06_seed789_scale0.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,1200,0.5,p06_seed789_scale0.5.png,5,5,5,5,5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,1200,0.7,p06_seed789_scale0.7.png,5,5,5,5,5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,1200,0.8,p06_seed789_scale0.8.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,1200,1.0,p06_seed789_scale1.0.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,2400,0.5,p06_seed789_scale0.5.png,5,5,4,4,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,2400,0.7,p06_seed789_scale0.7.png,5,5,4,5,4.75
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,2400,0.8,p06_seed789_scale0.8.png,5,5,4,4,4.5
+6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,2400,1.0,p06_seed789_scale1.0.png,4,4,5,4,4.25
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,0,0,p07_seed44_scale0.png,1,5,3,5,3.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,1200,0.5,p07_seed44_scale0.5.png,1,5,3,4,3.25
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,1200,0.7,p07_seed44_scale0.7.png,3,5,3,5,4
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,1200,0.8,p07_seed44_scale0.8.png,3,5,3,5,4
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,1200,1.0,p07_seed44_scale1.0.png,3,5,3,4,3.75
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,2400,0.5,p07_seed44_scale0.5.png,1,5,3,3,3
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,2400,0.7,p07_seed44_scale0.7.png,2,4,3,3,3
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,2400,0.8,p07_seed44_scale0.8.png,4,5,4,4,4.25
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,2400,1.0,p07_seed44_scale1.0.png,4,5,4,4,4.25
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,0,0,p07_seed123_scale0.png,4,5,4,5,4.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,1200,0.5,p07_seed123_scale0.5.png,4,4,4,2,3.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,1200,0.7,p07_seed123_scale0.7.png,2,4,3,3,3
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,1200,0.8,p07_seed123_scale0.8.png,3,4,3,3,3.25
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,1200,1.0,p07_seed123_scale1.0.png,3,4,3,3,3.25
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,2400,0.5,p07_seed123_scale0.5.png,4,4,4,3,3.75
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,2400,0.7,p07_seed123_scale0.7.png,3,4,3,4,3.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,2400,0.8,p07_seed123_scale0.8.png,3,4,4,5,4
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,2400,1.0,p07_seed123_scale1.0.png,3,4,4,3,3.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,0,0,p07_seed789_scale0.png,4,5,4,4,4.25
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,1200,0.5,p07_seed789_scale0.5.png,4,5,4,5,4.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,1200,0.7,p07_seed789_scale0.7.png,4,5,4,5,4.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,1200,0.8,p07_seed789_scale0.8.png,4,5,4,5,4.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,1200,1.0,p07_seed789_scale1.0.png,4,5,4,5,4.5
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,2400,0.5,p07_seed789_scale0.5.png,4,4,4,3,3.75
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,2400,0.7,p07_seed789_scale0.7.png,4,5,5,5,4.75
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,2400,0.8,p07_seed789_scale0.8.png,4,5,5,5,4.75
+7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,2400,1.0,p07_seed789_scale1.0.png,4,5,4,5,4.5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,0,0,p08_seed44_scale0.png,4,4,5,4,4.25
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,1200,0.5,p08_seed44_scale0.5.png,4,4,5,4,4.25
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,1200,0.7,p08_seed44_scale0.7.png,4,5,5,5,4.75
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,1200,0.8,p08_seed44_scale0.8.png,4,5,5,5,4.75
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,1200,1.0,p08_seed44_scale1.0.png,5,5,5,4,4.75
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,2400,0.5,p08_seed44_scale0.5.png,4,4,5,4,4.25
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,2400,0.7,p08_seed44_scale0.7.png,4,5,5,5,4.75
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,2400,0.8,p08_seed44_scale0.8.png,5,5,5,4,4.75
+8,A pair of gold-tone floral chandelier earrings with layered chains.,44,2400,1.0,p08_seed44_scale1.0.png,4,5,5,4,4.5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,0,0,p08_seed123_scale0.png,4,4,5,3,4
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,1200,0.5,p08_seed123_scale0.5.png,4,4,5,4,4.25
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,1200,0.7,p08_seed123_scale0.7.png,5,5,5,5,5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,1200,0.8,p08_seed123_scale0.8.png,5,5,5,5,5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,1200,1.0,p08_seed123_scale1.0.png,5,5,5,5,5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,2400,0.5,p08_seed123_scale0.5.png,4,5,5,4,4.5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,2400,0.7,p08_seed123_scale0.7.png,5,5,5,5,5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,2400,0.8,p08_seed123_scale0.8.png,5,5,5,5,5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,123,2400,1.0,p08_seed123_scale1.0.png,5,5,5,4,4.75
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,0,0,p08_seed789_scale0.png,4,5,5,4,4.5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,1200,0.5,p08_seed789_scale0.5.png,4,5,4,5,4.5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,1200,0.7,p08_seed789_scale0.7.png,5,5,5,5,5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,1200,0.8,p08_seed789_scale0.8.png,5,4,5,4,4.5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,1200,1.0,p08_seed789_scale1.0.png,4,5,5,4,4.5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,2400,0.5,p08_seed789_scale0.5.png,5,5,5,5,5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,2400,0.7,p08_seed789_scale0.7.png,5,5,5,5,5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,2400,0.8,p08_seed789_scale0.8.png,4,5,5,4,4.5
+8,A pair of gold-tone floral chandelier earrings with layered chains.,789,2400,1.0,p08_seed789_scale1.0.png,4,5,4,4,4.25
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,0,0,p09_seed44_scale0.png,3,5,3,5,4
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,1200,0.5,p09_seed44_scale0.5.png,3,5,3,4,3.75
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,1200,0.7,p09_seed44_scale0.7.png,5,5,4,5,4.75
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,1200,0.8,p09_seed44_scale0.8.png,5,5,4,5,4.75
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,1200,1.0,p09_seed44_scale1.0.png,4,5,3,3,3.75
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,2400,0.5,p09_seed44_scale0.5.png,3,5,3,5,4
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,2400,0.7,p09_seed44_scale0.7.png,3,5,3,4,3.75
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,2400,0.8,p09_seed44_scale0.8.png,3,4,3,3,3.25
+9,A pair of minimalist gold-tone earrings with open triangular frames.,44,2400,1.0,p09_seed44_scale1.0.png,4,5,3,4,4
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,0,0,p09_seed123_scale0.png,2,2,3,2,2.25
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,1200,0.5,p09_seed123_scale0.5.png,4,2,3,2,2.75
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,1200,0.7,p09_seed123_scale0.7.png,5,4,3,4,4
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,1200,0.8,p09_seed123_scale0.8.png,5,4,3,4,4
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,1200,1.0,p09_seed123_scale1.0.png,5,4,3,4,4
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,2400,0.5,p09_seed123_scale0.5.png,2,2,3,3,2.5
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,2400,0.7,p09_seed123_scale0.7.png,4,4,3,3,3.5
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,2400,0.8,p09_seed123_scale0.8.png,4,4,3,3,3.5
+9,A pair of minimalist gold-tone earrings with open triangular frames.,123,2400,1.0,p09_seed123_scale1.0.png,3,3,3,2,2.75
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,0,0,p09_seed789_scale0.png,3,3,3,2,2.75
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,1200,0.5,p09_seed789_scale0.5.png,4,5,3,5,4.25
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,1200,0.7,p09_seed789_scale0.7.png,3,5,4,5,4.25
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,1200,0.8,p09_seed789_scale0.8.png,3,5,4,5,4.25
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,1200,1.0,p09_seed789_scale1.0.png,3,5,4,4,4
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,2400,0.5,p09_seed789_scale0.5.png,3,4,3,3,3.25
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,2400,0.7,p09_seed789_scale0.7.png,3,4,3,3,3.25
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,2400,0.8,p09_seed789_scale0.8.png,3,4,3,4,3.5
+9,A pair of minimalist gold-tone earrings with open triangular frames.,789,2400,1.0,p09_seed789_scale1.0.png,2,3,4,2,2.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,0,0,p10_seed44_scale0.png,3,5,3,4,3.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,1200,0.5,p10_seed44_scale0.5.png,3,5,3,4,3.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,1200,0.7,p10_seed44_scale0.7.png,3,5,3,4,3.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,1200,0.8,p10_seed44_scale0.8.png,4,5,4,4,4.25
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,1200,1.0,p10_seed44_scale1.0.png,4,5,4,4,4.25
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,2400,0.5,p10_seed44_scale0.5.png,2,5,3,3,3.25
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,2400,0.7,p10_seed44_scale0.7.png,2,5,3,3,3.25
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,2400,0.8,p10_seed44_scale0.8.png,2,5,3,3,3.25
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,2400,1.0,p10_seed44_scale1.0.png,3,5,4,4,4
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,0,0,p10_seed123_scale0.png,3,5,4,4,4
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,1200,0.5,p10_seed123_scale0.5.png,3,4,4,4,3.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,1200,0.7,p10_seed123_scale0.7.png,5,5,4,5,4.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,1200,0.8,p10_seed123_scale0.8.png,5,5,4,5,4.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,1200,1.0,p10_seed123_scale1.0.png,4,5,4,5,4.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,2400,0.5,p10_seed123_scale0.5.png,4,3,4,3,3.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,2400,0.7,p10_seed123_scale0.7.png,4,5,4,5,4.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,2400,0.8,p10_seed123_scale0.8.png,5,5,4,5,4.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,2400,1.0,p10_seed123_scale1.0.png,5,5,4,5,4.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,0,0,p10_seed789_scale0.png,1,5,4,4,3.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,1200,0.5,p10_seed789_scale0.5.png,1,5,4,4,3.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,1200,0.7,p10_seed789_scale0.7.png,1,5,4,4,3.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,1200,0.8,p10_seed789_scale0.8.png,1,5,4,4,3.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,1200,1.0,p10_seed789_scale1.0.png,2,5,3,4,3.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,2400,0.5,p10_seed789_scale0.5.png,1,5,3,4,3.25
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,2400,0.7,p10_seed789_scale0.7.png,1,5,4,4,3.5
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,2400,0.8,p10_seed789_scale0.8.png,2,5,4,4,3.75
+10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,2400,1.0,p10_seed789_scale1.0.png,1,5,4,4,3.5
