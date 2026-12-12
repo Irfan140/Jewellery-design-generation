@@ -1,0 +1,28 @@
+data_config: data.yaml
+model_config: model.yaml
+seed: 42
+batch_size: 1
+gradient_accumulation: 4
+learning_rate: 0.0001
+max_steps: 1200
+max_grad_norm: 1.0
+checkpoint_every: 100
+log_every: 10
+validate_every: 200
+validation_images: 24
+output_dir: outputs
+mlflow:
+  enabled: true
+  experiment_name: ringfir-sd15-lora
+tuning:
+  trials: 3
+  steps: 100
+  min_lr: 0.00003
+  max_lr: 0.0002
+evaluation:
+  steps: 25
+  guidance: 7.0
+  prompts:
+    - A pair of gold-tone butterfly earrings with open wings and clear stones.
+    - A pair of gold-tone jhumka earrings with round floral tops and red bead fringe.
+    - A pair of gold-tone hoop earrings with tiny black beads along the lower edge.

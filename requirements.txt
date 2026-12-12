@@ -1,0 +1,15 @@
+torch>=2.4
+torchvision>=0.19
+numpy>=1.26
+Pillow>=10
+PyYAML>=6
+python-dotenv>=1
+diffusers==0.35.2
+transformers==4.57.3
+peft==0.17.1
+accelerate>=1.1,<2
+huggingface-hub>=0.34,<1
+safetensors>=0.4
+mlflow>=2.16,<4
+optuna>=3.6,<5
+matplotlib>=3.8

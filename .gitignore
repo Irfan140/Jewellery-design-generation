@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+/data/
+outputs/
+*.zip
+mlruns/
+*.db
+.ipynb_checkpoints/
+/.git-local/
+*.bundle
