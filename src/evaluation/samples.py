@@ -6,17 +6,20 @@ from PIL import Image
 
 
 def compare(cfg, adapter, out, prompts):
-    from diffusers import StableDiffusionPipeline
+    from src.models.sd15 import load_pipeline
 
-    pipe = StableDiffusionPipeline.from_pretrained(
-        cfg["model"]["base"], torch_dtype=torch.float16, use_safetensors=True,
-    ).to("cuda")
+    pipe = load_pipeline(cfg["model"]["base"])
     options = cfg["evaluation"]
     size = cfg["data"]["resolution"]
     grid = Image.new("RGB", (size * len(prompts), size * 2))
     for row in range(2):
         if row:
-            pipe.load_lora_weights(str(Path(adapter).resolve()))
+            weights = pipe.lora_state_dict(str(Path(adapter).resolve()))
+            if not weights or any(not key.startswith("unet.") for key in weights):
+                raise ValueError("Expected an exported U-Net-only LoRA adapter")
+            pipe.unet.load_lora_adapter(weights, prefix="unet", adapter_name="ringfir")
+            if "ringfir" not in pipe.unet.peft_config:
+                raise RuntimeError("The RingFIR adapter did not load")
         for i, prompt in enumerate(prompts):
             gen = torch.Generator("cuda").manual_seed(cfg["seed"] + i)
             image = pipe(prompt, generator=gen, height=size, width=size,

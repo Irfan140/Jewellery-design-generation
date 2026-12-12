@@ -52,6 +52,7 @@ TOTAL_STEPS = 1200
 LR = None  # use the original learning rate for resume if a tuned run was used''')
 add('''import os, sys, subprocess, io, base64, zipfile, json
 from pathlib import Path
+os.environ["USE_TF"] = "0"
 work = Path("/kaggle/working")
 project = work / "ringfir_project"
 project.mkdir(exist_ok=True)
@@ -59,7 +60,14 @@ snapshot = "SNAPSHOT"
 with zipfile.ZipFile(io.BytesIO(base64.b64decode(snapshot))) as archive:
     archive.extractall(project)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(project / "requirements.txt")], check=True)
-subprocess.run(["nvidia-smi"], check=True)'''.replace("SNAPSHOT", bundle()))
+gpu_check = """
+import torch
+if not torch.cuda.is_available():
+    raise RuntimeError("PyTorch cannot access CUDA. Enable a Kaggle GPU.")
+print(f"PyTorch training device: {torch.cuda.get_device_name(0)} (cuda:0)")
+print(f"Available GPUs: {torch.cuda.device_count()}. This pipeline uses one.")
+"""
+subprocess.run([sys.executable, "-c", gpu_check], check=True)'''.replace("SNAPSHOT", bundle()))
 add('''from kaggle_secrets import UserSecretsClient
 secrets = UserSecretsClient()
 if USE_DAGSHUB:
@@ -93,6 +101,10 @@ add('''assert MODE in {"smoke", "train", "resume"}
 if MODE == "resume" and not Path(RESUME).is_file():
     raise ValueError("Set RESUME to your previous latest.pt")
 out = work / ("smoke" if MODE == "smoke" else "outputs")
+if MODE == "smoke" and (out / "latest.pt").exists():
+    import tempfile
+    out = Path(tempfile.mkdtemp(prefix="smoke-", dir=work))
+print("Run directory", out)
 if TUNE and MODE == "train":
     study = work / "tuning"
     run("tune.py", "--output", study)
