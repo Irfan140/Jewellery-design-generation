@@ -7,19 +7,13 @@ def load_pipeline(base):
     # Transformers must see this before any optional backend imports.
     os.environ["USE_TF"] = "0"
     from diffusers import StableDiffusionPipeline
-    from diffusers.pipelines.stable_diffusion.safety_checker import StableDiffusionSafetyChecker
     from transformers import CLIPTextModel
-
-    # Use the Transformers dtype keyword for CLIP and the checker. Diffusers
-    # 0.35 still uses torch_dtype for its own models.
-    def component(cls, folder):
-        return cls.from_pretrained(base, subfolder=folder, dtype=torch.float16,
-                                   use_safetensors=True)
 
     return StableDiffusionPipeline.from_pretrained(
         base, torch_dtype=torch.float16, use_safetensors=True,
-        text_encoder=component(CLIPTextModel, "text_encoder"),
-        safety_checker=component(StableDiffusionSafetyChecker, "safety_checker"),
+        text_encoder=CLIPTextModel.from_pretrained(
+            base, subfolder="text_encoder", dtype=torch.float16, use_safetensors=True
+        ),
     ).to("cuda")
 
 
