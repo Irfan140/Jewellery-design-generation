@@ -1,0 +1,27 @@
+[project]
+name = "ringfir-inference"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "pydantic>=2.9,<3",
+  "uvicorn>=0.30,<1",
+  "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+live = [
+  "torch>=2.6,<3",
+  "torchvision>=0.21,<1",
+  "diffusers==0.35.2",
+  "transformers==4.57.3",
+  "peft==0.17.1",
+  "accelerate>=1.1,<2",
+  "huggingface-hub>=0.34,<1",
+  "safetensors>=0.4",
+  "Pillow>=10",
+]
+deploy = ["modal>=1.1,<2"]
+
+[tool.uv]
+package = false

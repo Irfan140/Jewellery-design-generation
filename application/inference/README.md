@@ -1,0 +1,90 @@
+# RingFIR inference
+
+FastAPI serves a single earring adapter. Local development uses saved images by default. Live inference uses Stable Diffusion 1.5 and the Original 1200 U-Net adapter on CUDA. The application backend should call this service directly. Keep its key out of React, browser storage and Vite variables.
+
+## Local mock
+
+Run these commands from application/inference with uv installed. The first setup creates a private key if .env is missing. Keep that file local.
+
+```sh
+uv venv --python 3.13
+uv pip install -r pyproject.toml
+test -f .env || (umask 077 && sed "s/^INFERENCE_API_KEY=$/INFERENCE_API_KEY=$(openssl rand -hex 32)/" .env.example > .env)
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+In another terminal in the same folder run `.venv/bin/python smoke.py`. Inspect outputs/mock-519.png. Visit http://127.0.0.1:8000/docs and enter the value of INFERENCE_API_KEY through Authorize. Restart the server after changing .env. Process variables take precedence. No GPU or model downloads are needed in mock mode.
+
+The four mock PNGs are saved Original 1200 results from the final paired experiment. Filenames identify the original case. Seeds select fixtures cyclically. Mock mode ignores text and sampling controls, and the response explicitly reports mock mode.
+
+## HTTP contract
+
+| Route | Authentication | Result |
+| --- | --- | --- |
+| GET /health | Public | Process liveness only |
+| GET /v1/model | X-API-Key | Mode, expected adapter digest, defaults and limits |
+| POST /v1/generate | X-API-Key | Synchronous batch of PNG data URLs |
+| GET /docs | Public | Swagger UI |
+
+```json
+{
+  "prompt": "A pair of gold-tone hoops with a green heart on each hoop.",
+  "negative_prompt": "blur",
+  "seed": 519,
+  "strength": 0.8,
+  "guidance_scale": 7.0,
+  "steps": 25,
+  "num_images": 1,
+  "width": 512,
+  "height": 512
+}
+```
+
+Only prompt is required. Each prompt is limited to 500 characters. Keep the most important features first because the SD text encoder can truncate long inputs. Seeds use unsigned 32-bit integers, default to a random value and increment per image with wraparound. Strength ranges from 0 to 1.2, guidance from 1 to 15 and steps from 5 to 50. The image size is fixed. INFERENCE_MAX_IMAGES limits each request to between one and four images.
+
+The response includes success, mode, generation_time in seconds, starting seed and images. Each image has seed and url. The URL begins with `data:image/png;base64,`. It is self-contained. Decode the bytes in Express and store them before saving a permanent link. The service retains no gallery. Avoid logging request bodies, image data and keys.
+
+Errors include 401 for credentials, 422 for validation or filtered batches, 503 for a busy local GPU, 504 for a timeout and 500 for an unexpected failure. A filtered image rejects the entire batch. Apply per-user rate limits and a request body limit at the backend. Avoid automatically retrying expensive generations.
+
+## Modal deployment
+
+Use a trusted Modal account. Deployment uploads the adapter and Python source to your workspace. GPU calls, storage, idle time and cold starts can consume credits. Check billing limits before deployment. Use a separate production key and keep it in a Modal secret named ringfir-api under INFERENCE_API_KEY. Use the same key in your server-side caller. Set INFERENCE_MAX_IMAGES to 1 in the secret for a low-cost demo.
+
+1. Verify that ../../data/original_1200/pytorch_lora_weights.safetensors is present. The deploy script checks the SHA-256 from the final evaluation.
+2. Install the client and authenticate.
+
+```sh
+uv pip install -r pyproject.toml --extra deploy
+.venv/bin/modal setup
+```
+
+3. Create the secret in the Modal dashboard. Start a temporary deployment.
+
+```sh
+.venv/bin/modal serve modal_app.py
+```
+
+4. Copy the HTTPS URL from Modal. In a second terminal run the following against your own endpoint. The smoke script reads the local .env key unless overridden. The live test generates one image and uses GPU time.
+
+```sh
+read -rs INFERENCE_API_KEY
+export INFERENCE_API_KEY
+.venv/bin/python smoke.py https://YOUR-URL.modal.run --expect live
+unset INFERENCE_API_KEY
+```
+
+5. Inspect outputs/live-519.png and the Modal logs. Stop the temporary deployment and run `.venv/bin/modal deploy modal_app.py` for a persistent endpoint.
+
+The CPU gateway handles authentication, validation, health and model metadata. Only generation submits a GPU call. The worker uses one T4 container at most, zero minimum and a 30-second scale-down window. This limits concurrency but does not cap total cost. The base model downloads on first use and the Hugging Face cache uses a Modal Volume. A cold start or queue can exceed the gateway timeout (default 120 seconds, maximum 140). On timeout the gateway requests cancellation. Check logs before retrying.
+
+## Optional local CUDA and Docker
+
+For local live mode install `uv pip install -r pyproject.toml --extra live` with a CUDA-compatible PyTorch build. Set INFERENCE_MODE=live and launch the same Uvicorn command with one worker. Model loading is lazy. Local timeouts are checked between denoising steps and cannot interrupt a blocking download or GPU kernel. Only one request may change the adapter scale at a time. The generation loop handles each image sequentially.
+
+```sh
+docker build -t ringfir-api .
+docker run --rm --env-file .env -p 127.0.0.1:8000:8000 ringfir-api
+```
+
+For a CUDA-enabled Docker host build with --build-arg MODE=live and run with --gpus all, -e INFERENCE_MODE=live and a read-only bind mount from the adapter file to /models/pytorch_lora_weights.safetensors. Ensure LORA_PATH points to that container path. No weights or environment files are baked into the Docker image.

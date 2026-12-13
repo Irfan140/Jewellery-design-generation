@@ -1,0 +1,4 @@
+*.safetensors
+*.pt
+.cache/
+*.egg-info/
