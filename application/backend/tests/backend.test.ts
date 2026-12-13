@@ -32,7 +32,18 @@ test('email registration, sign-in, persisted session and logout', async () => {
   expect(login.status).toBe(200)
   const headers = new Headers({ cookie: login.headers.getSetCookie()[0]!.split(';')[0]! })
   expect((await auth.api.getSession({ headers }))?.user.id).toBe(user.user.id)
-  await auth.api.signOut({ headers })
+  headers.set('Content-Type', 'application/json')
+  const logout = () =>
+    auth.handler(
+      new Request(env.BETTER_AUTH_URL + '/api/auth/sign-out', {
+        method: 'POST',
+        headers,
+        body: '{}',
+      }),
+    )
+  expect((await logout()).status).toBe(403)
+  headers.set('Origin', env.BETTER_AUTH_URL)
+  expect((await logout()).status).toBe(200)
   expect(await auth.api.getSession({ headers })).toBeNull()
 }, 20000)
 
@@ -131,4 +142,41 @@ test('rejects wrong mode, wrong seed and invalid PNGs', async () => {
       })
     await expect(inferenceService(env, send)(input)).rejects.toThrow(message)
   }
+})
+
+test('Google callback requires the cookie from the same login attempt', async () => {
+  const auth = createAuth(pg.db, {
+    ...env,
+    GOOGLE_CLIENT_ID: 'test-client',
+    GOOGLE_CLIENT_SECRET: 'test-secret',
+  })
+  const base = env.BETTER_AUTH_URL + '/api/auth'
+  const start = await auth.handler(
+    new Request(base + '/sign-in/social', {
+      method: 'POST',
+      headers: { Origin: env.BETTER_AUTH_URL, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: 'google',
+        callbackURL: base + '/get-session',
+        disableRedirect: true,
+      }),
+    }),
+  )
+  const state = new URL(((await start.json()) as { url: string }).url).searchParams.get('state')
+  const cookie = start.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .join('; ')
+  // Simulate a cancelled login to exercise state validation without contacting Google.
+  const callback = async (value: string) => {
+    const response = await auth.handler(
+      new Request(base + '/callback/google?error=access_denied&state=' + state, {
+        headers: { cookie: value },
+      }),
+    )
+    return new URL(response.headers.get('location')!, base).searchParams.get('error')
+  }
+  expect(await callback('')).toBe('state_mismatch')
+  expect(await callback(cookie)).toBe('access_denied')
+  expect(await callback(cookie)).toBe('state_mismatch')
 })

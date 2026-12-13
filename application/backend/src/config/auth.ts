@@ -18,7 +18,7 @@ export function createAuth(db: PrismaClient, env: Env) {
           }
         : {},
     account: { accountLinking: { enabled: false } },
-    advanced: { useSecureCookies: env.NODE_ENV === 'production' },
+    advanced: { disableOriginCheck: false, useSecureCookies: env.NODE_ENV === 'production' },
     rateLimit: { enabled: env.NODE_ENV !== 'test', window: 60, max: 60 },
     logger: { disabled: true },
   })
