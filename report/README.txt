@@ -20,3 +20,8 @@ review files. Run audit_dataset.py from code/ with the two dataset folders.
 The full dataset, checkpoints and original generation archives are excluded.
 evidence/ includes prompt settings, final adapter hashes and score tables.
 The final visual ratings belong to the original randomized assignment only.
+
+For the ten-slide presentation, select presentation.tex as the main document
+in Overleaf and compile with pdfLaTeX. Switch back to main.tex for the report.
+Both documents read details.tex. The four editable TikZ figures are in diagrams/.
+See viva.md for a rehearsal plan and questions.

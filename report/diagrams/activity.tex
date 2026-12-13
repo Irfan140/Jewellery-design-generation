@@ -1,0 +1,42 @@
+\subsection{UML activity diagram for generation}
+The backend evaluates a request before allocating GPU work. Both paths return one image to the same validation and storage logic.
+
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[jdg]
+\fill[ink] (5,0) circle (.13);
+\node[action] (start) at (5,1) {Submit description and settings};
+\node[choice] (session) at (5,2.55) {Valid session?};
+\node[choice] (valid) at (5,4.6) {Request allowed?};
+\node[choice] (mode) at (5,6.5) {Live mode?};
+\node[choice] (budget) at (2.65,8.5) {Quota available?};
+\node[action] (gpu) at (2.65,10.6) {Reserve attempt and\\request GPU generation};
+\node[action] (mock) at (9,10.6) {Select a local image by seed};
+\node[choice,minimum width=8mm,minimum height=8mm,aspect=1] (merge) at (5,12.25) {};
+\node[choice] (image) at (5,13.9) {Valid result?};
+\node[action] (store) at (5,15.65) {Save design for the session owner};
+\node[action] (show) at (5,17.05) {Return metadata and load preview};
+\node[action,text width=3.1cm] (reject) at (13.3,4.6) {Return error without generating};
+\node[action,text width=3.1cm] (fail) at (13.3,13.9) {Report failure without saving};
+\draw[route] (5,0)--(start);
+\draw[route] (start)--(session);
+\foreach \a/\b in {session/valid,valid/mode,budget/gpu,image/store}{
+\draw[route] (\a)--node[note]{[yes]}(\b);}
+\draw[route] (session.east) -| node[pos=.25,note]{[no]}(reject.north);
+\draw[route] (valid.east) -- node[note]{[no]} (reject.west);
+\draw[route] (mode.west) -| node[pos=.75,note]{[yes]} (budget.north);
+\draw[route] (mode.east) -| node[pos=.75,note]{[no]} (mock.north);
+\draw[route] (budget.east) -- node[note,align=center]{[no]\\429} (7.54,8.5);
+\draw (7.75,8.5) circle (.21); \fill[ink] (7.75,8.5) circle (.13);
+\draw[route] (gpu.south) |- (merge.west);
+\draw[route] (mock.south) |- (merge.east);
+\draw[route] (merge)--(image);
+\draw[route] (image)--node[note]{[no]}(fail);
+\draw[route] (store)--(show);
+\foreach \x/\y in {5/18.2,15.6/4.6,13.3/15.65}{
+\draw (\x,\y) circle (.21); \fill[ink] (\x,\y) circle (.13);}
+\draw[route] (show)--(5,17.99);
+\draw[route] (reject.east)--(15.39,4.6);
+\draw[route] (fail)--(13.3,15.44);
+\end{tikzpicture}
+\caption{Request checks include the minute limit, input schema and an active-job check. The daily reservation is atomic. A failed live call still consumes an attempt.}
+\end{figure}

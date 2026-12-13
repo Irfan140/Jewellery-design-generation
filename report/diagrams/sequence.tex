@@ -1,0 +1,32 @@
+\subsection{UML sequence diagram for a live request}
+The browser already has a session cookie. This diagram follows one successful generation, including the separate image request that follows creation.
+
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[jdg]
+\foreach \x/\id/\title in {0/ui/React,3.18/api/Express,6.36/db/PostgreSQL,9.54/web/FastAPI,12.72/gpu/Modal T4}{
+\node[role] (\id) at (\x,0) {\title};
+\draw[dashed,ink!55] (\id.south)--(\x,17.4);}
+\newcommand{\msg}[5]{\draw[route,#1] (#2 |- 0,#4) --node[midway,above,font=\footnotesize\sffamily,fill=white,inner sep=2pt]{#5} (#3 |- 0,#4);}
+\msg{}{ui}{api}{1.6}{POST designs}
+\msg{}{api}{db}{2.55}{Check session}
+\msg{dashed}{db}{api}{3.5}{Owner ID}
+\node[note,draw=gold] at (3.18,4.2) {Validate settings};
+\msg{}{api}{db}{5.25}{Reserve attempt}
+\msg{dashed}{db}{api}{6.2}{Accepted}
+\msg{}{api}{web}{7.15}{POST /v1/generate with API key}
+\msg{}{web}{gpu}{8.1}{Start inference}
+\msg{dashed}{gpu}{web}{9.05}{PNG bytes}
+\msg{dashed}{web}{api}{10}{Image data URL, seed and time}
+\node[note,draw=gold] at (3.18,10.7) {Check response};
+\msg{}{api}{db}{11.65}{Insert design}
+\msg{dashed}{db}{api}{12.55}{Metadata}
+\msg{dashed}{api}{ui}{13.45}{201 Created}
+\msg{}{ui}{api}{14.35}{GET image}
+\msg{}{api}{db}{15.25}{Owner lookup}
+\msg{dashed}{db}{api}{16.15}{PNG}
+\msg{dashed}{api}{ui}{17.05}{200 image/png}
+\end{tikzpicture}
+\caption{Solid arrows show calls. Dashed arrows show responses. The API checks the session again on image retrieval. The browser only receives the owner's image.}
+\end{figure}
+\subsection{Failure behaviour}
+A missing session returns HTTP 401. A request for another user's design returns 404. The application returns 429 when a generation limit is reached. An inference timeout returns 504 and releases the per-user generation lock.

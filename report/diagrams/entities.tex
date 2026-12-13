@@ -1,0 +1,30 @@
+\subsection{Entity relationships in PostgreSQL}
+Each design has one owner. A user can save any number of designs and mark individual designs as favourites. The diagram uses the physical table names from the Prisma schema.
+
+\newcommand{\entitybox}[5]{%
+  \draw[fill=ink!3] (#1,#2) rectangle ++(6.3,#3);
+  \fill[ink] (#1,#2) rectangle ++(6.3,.75);
+  \node[anchor=west,text=white,font=\sffamily\bfseries] at (#1+.15,#2+.375) {#4};
+  \node[anchor=north west,align=left,font=\small\sffamily] at (#1+.12,#2+.84) {#5};}
+\newcommand{\relationline}[2]{%
+  \draw (#1) -- node[pos=.13,note]{1} node[pos=.84,note]{0..*} (#2);}
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[jdg]
+\entitybox{0}{0}{4.0}{users}{
+\textbf{PK} id\\name, email (unique)\\emailVerified, image\\createdAt, updatedAt}
+\entitybox{8.8}{0}{4.0}{sessions}{
+\textbf{PK} id \quad \textbf{FK} userId\\token (unique), expiresAt\\ipAddress, userAgent\\createdAt, updatedAt}
+\entitybox{0}{5.4}{6.3}{accounts}{
+\textbf{PK} id \quad \textbf{FK} userId\\providerId, accountId\\accessToken, refreshToken\\accessTokenExpiresAt\\refreshTokenExpiresAt\\idToken, password, scope\\createdAt, updatedAt\\[3pt]\emph{Unique pair}\\providerId and accountId}
+\entitybox{8.8}{5.4}{6.3}{designs}{
+\textbf{PK} id (UUID) \quad \textbf{FK} userId\\prompt, negativePrompt\\seed, strength, steps\\guidanceScale, generationSeconds\\mode, adapter\\favorite, createdAt\\png (binary)\\[3pt]\emph{History index}\\userId, createdAt and id}
+\relationline{6.3,1.55}{8.8,1.55}
+\relationline{2.5,4}{2.5,5.4}
+\draw (6.3,3.1) -- node[note]{1} (7.55,3.1) -- (7.55,6.6) -- node[note]{0..*} (8.8,6.6);
+\entitybox{0}{12.3}{3.25}{verifications}{
+\textbf{PK} id\\identifier, value, expiresAt\\createdAt, updatedAt}
+\entitybox{8.8}{12.3}{3.25}{live\_usage}{
+\textbf{PK} day (UTC date)\\attempts (integer)}
+\end{tikzpicture}
+\caption{PK marks a primary key and FK a foreign key. All three user relationships cascade on deletion. Verifications and daily usage have no user foreign key.}
+\end{figure}

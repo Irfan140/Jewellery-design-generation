@@ -1,0 +1,20 @@
+\section{System diagrams}
+\begingroup
+\tikzset{
+  jdg/.style={x=1cm,y=-1cm,font=\small\sffamily,draw=ink,text=ink,
+    line width=.65pt,>=Stealth},
+  action/.style={draw=ink,rounded corners=5pt,fill=ink!4,align=center,
+    text width=5.1cm,minimum height=9mm},
+  choice/.style={diamond,draw=gold,fill=gold!9,aspect=3,inner sep=1.5pt},
+  route/.style={->,draw=ink},
+  note/.style={font=\footnotesize\sffamily,fill=white,inner sep=2pt},
+  role/.style={draw=ink,fill=ink!6,align=center,minimum height=9mm,
+    text width=2.3cm,font=\small\sffamily\bfseries}}
+\input{diagrams/entities}
+\clearpage
+\input{diagrams/use-cases}
+\clearpage
+\input{diagrams/activity}
+\clearpage
+\input{diagrams/sequence}
+\endgroup
