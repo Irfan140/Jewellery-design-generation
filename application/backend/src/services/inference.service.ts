@@ -3,6 +3,25 @@ import { ApiError } from '../lib/error'
 import type { CreateDesign } from '../models/design.model'
 import { inferenceSchema } from '../schemas/design.schema'
 
+// Enforce the size bound while reading, even if the server omits Content-Length.
+async function readResult(response: Response) {
+  const reader = response.body?.getReader()
+  if (!reader) throw new ApiError(502, 'INFERENCE_ERROR')
+  let bytes = 0
+  const chunks: Uint8Array[] = []
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    bytes += value.byteLength
+    if (bytes > 3100000) {
+      await reader.cancel()
+      throw new ApiError(502, 'INFERENCE_TOO_LARGE')
+    }
+    chunks.push(value)
+  }
+  return inferenceSchema.parse(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+}
+
 export function inferenceService(
   env: Env,
   send: (url: string, init: RequestInit) => Promise<Response> = fetch,
@@ -32,7 +51,7 @@ export function inferenceService(
         if ([429, 503].includes(res.status)) throw new ApiError(503, 'INFERENCE_BUSY')
         throw new ApiError(502, 'INFERENCE_ERROR')
       }
-      const result = inferenceSchema.parse(await res.json())
+      const result = await readResult(res)
       const img = result.images[0]
       if (
         result.mode !== env.INFERENCE_MODE ||

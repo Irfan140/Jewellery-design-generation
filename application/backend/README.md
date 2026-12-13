@@ -55,3 +55,9 @@ GET /api/designs supports favorite=true. GET /api/designs/:id returns metadata. 
 ## Development
 
 Routes invoke controllers that parse Zod schemas and call services. Repositories isolate Prisma queries. Models define response shapes. Middleware handles origins, sessions and errors. Pino logs request metadata. Run `bun run lint:fix` and `bun run format` before `bun run check`. Tests apply the migration to embedded PostgreSQL using PGlite and simulate inference without GPU calls.
+
+## Live usage limit
+
+Run `bun run db:migrate` before starting an updated backend. LIVE_DAILY_LIMIT defaults to 50 live attempts across the whole database per UTC day. Set it to 0 to pause new live generation via Express. Mock requests bypass this counter. Use the local FastAPI URL for mock mode.
+
+The backend reserves an attempt just before dispatch. Failures and timeouts count, and deleting designs does not reset the counter. The per-user minute and concurrency limits are process-local. Direct requests to Modal bypass Express. See the [application audit](../AUDIT.md) for deployment checks.

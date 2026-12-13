@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowRight, Download, Heart, Expand, Trash2, RotateCcw, Plus } from 'lucide-react'
 import { toast } from 'sonner'
-import { auth, base, cache, failure, request, useDesigns, type Design } from '../lib/api'
+import { auth, base, failure, request, useDesigns, type Design } from '../lib/api'
 import { Button, Modal } from '../components/ui'
 export function DesignView({ id, close }: { id: string; close?: () => void }) {
+  const cache = useQueryClient()
   const [zoom, setZoom] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const q = useQuery({ queryKey: ['designs', id], queryFn: () => request<Design>('/' + id) })
@@ -32,7 +33,7 @@ export function DesignView({ id, close }: { id: string; close?: () => void }) {
   })
   const d = q.data
   if (!d) return <p>{q.error?.message || 'Loading…'}</p>
-  const img = <img src={base + d.imageUrl} alt={d.prompt} />
+  const img = <img loading="lazy" src={base + d.imageUrl} alt={d.prompt} />
   return (
     <div className="stack">
       <button className="photo" aria-label="Enlarge design" onClick={() => setZoom(true)}>
@@ -139,7 +140,7 @@ export function Library({
           <div className="compare">
             {pair.map((d) => (
               <div key={d.id} className="stack">
-                <img src={base + d.imageUrl} alt={d.prompt} />
+                <img loading="lazy" src={base + d.imageUrl} alt={d.prompt} />
                 <p>{d.prompt}</p>
                 <div className="meta">
                   Seed {d.seed} · Strength {d.strength}
@@ -166,7 +167,7 @@ export function Library({
               onClick={() => choose(d)}
             >
               <div className="relative">
-                <img src={base + d.imageUrl} alt={d.prompt} />
+                <img loading="lazy" src={base + d.imageUrl} alt={d.prompt} />
                 {d.favorite && (
                   <Heart className="absolute right-4 top-4 text-white" fill="currentColor" />
                 )}
@@ -207,6 +208,7 @@ export function Library({
 }
 export function Profile() {
   const user = auth.useSession().data?.user
+  const cache = useQueryClient()
   const go = useNavigate()
   return (
     <section className="wrap blockSpace stack">

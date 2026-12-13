@@ -1,3 +1,4 @@
+import { liveBudget } from './src/repositories/usage.repository'
 import { createServer } from 'node:http'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from './src/generated/prisma/client'
@@ -13,7 +14,11 @@ const env = readEnv()
 const logger = createLogger(env)
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) })
 const auth = createAuth(db, env)
-const designs = designService(designRepository(db), inferenceService(env))
+const designs = designService(
+  designRepository(db),
+  inferenceService(env),
+  env.INFERENCE_MODE === 'live' ? liveBudget(db, env.LIVE_DAILY_LIMIT) : undefined,
+)
 const app = createApp(env, logger, auth, designs)
 try {
   await db.$queryRaw`SELECT 1`

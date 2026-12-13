@@ -32,6 +32,7 @@ export const envSchema = z
     INFERENCE_URL: origin,
     INFERENCE_API_KEY: z.string().regex(/^[!-~]{32,}$/),
     INFERENCE_MODE: z.enum(['mock', 'live']).default('mock'),
+    LIVE_DAILY_LIMIT: z.coerce.number().int().min(0).max(100000).default(50),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
   })
   .superRefine((env, ctx) => {
@@ -40,6 +41,12 @@ export const envSchema = z
         code: 'custom',
         path: ['GOOGLE_CLIENT_ID'],
         message: 'Set both Google credentials or neither',
+      })
+    if (env.INFERENCE_MODE === 'mock' && env.INFERENCE_URL.endsWith('.modal.run'))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['INFERENCE_URL'],
+        message: 'Use local FastAPI for mock mode or enable live mode for Modal',
       })
     if (env.NODE_ENV === 'production') {
       for (const k of ['BETTER_AUTH_URL', 'FRONTEND_ORIGIN'] as const)

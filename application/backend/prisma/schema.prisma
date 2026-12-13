@@ -91,3 +91,10 @@ model Design {
   @@index([userId, createdAt, id])
   @@map("designs")
 }
+
+model LiveUsage {
+  day DateTime @id @db.Date
+  attempts Int
+
+  @@map("live_usage")
+}

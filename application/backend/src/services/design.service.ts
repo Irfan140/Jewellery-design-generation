@@ -8,13 +8,18 @@ function required<T>(row: T | null) {
   return row
 }
 
-export function designService(repo: DesignRepository, generate: Generate) {
+export function designService(
+  repo: DesignRepository,
+  generate: Generate,
+  reserve?: () => Promise<void>,
+) {
   const active = new Set<string>()
   return {
     async create(userId: string, input: CreateDesign) {
       if (active.has(userId)) throw new ApiError(409, 'GENERATION_IN_PROGRESS')
       active.add(userId)
       try {
+        await reserve?.()
         const result = await generate(input)
         return presentDesign(await repo.create({ ...input, ...result, userId }))
       } finally {

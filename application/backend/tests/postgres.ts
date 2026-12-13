@@ -1,3 +1,4 @@
+import { readdir } from 'node:fs/promises'
 // Run the committed PostgreSQL migration in memory. Bridge Prisma's pg queries
 // to PGlite so tests need no external database or TCP port.
 import { PGlite } from '@electric-sql/pglite'
@@ -7,11 +8,10 @@ import { PrismaClient } from '../src/generated/prisma/client'
 
 export async function database() {
   const sql = new PGlite()
-  await sql.exec(
-    await Bun.file(
-      new URL('../prisma/migrations/20261213000000_init/migration.sql', import.meta.url),
-    ).text(),
-  )
+  const migrations = new URL('../prisma/migrations/', import.meta.url)
+  for (const folder of (await readdir(migrations)).filter((name) => /^\d/.test(name)).sort()) {
+    await sql.exec(await Bun.file(new URL(folder + '/migration.sql', migrations)).text())
+  }
   const pool = new Pool()
   const query = async ({ text, values }: { text: string; values: unknown[] }) => {
     const result = await sql.query<unknown[]>(text, values, { rowMode: 'array' })

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useRef, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -14,7 +14,7 @@ import {
 import { Moon, Sun, Menu, X, UserRound, ArrowUpRight } from 'lucide-react'
 import { Toaster } from 'sonner'
 import { LazyMotion, MotionConfig } from 'motion/react'
-import { auth, cache } from './lib/api'
+import { auth, createCache } from './lib/api'
 import { Home, Gallery } from './features/Home'
 const Auth = lazy(() => import('./features/Auth').then((m) => ({ default: m.Auth })))
 const Library = lazy(() => import('./features/Library').then((m) => ({ default: m.Library })))
@@ -26,6 +26,15 @@ import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import './style.css'
 
 const loadAnimation = () => import('./lib/motion').then((m) => m.default)
+// Each signed-in user gets a separate cache, including pending generation results.
+function Workspace() {
+  const [client] = useState(createCache)
+  return (
+    <QueryClientProvider client={client}>
+      <Outlet />
+    </QueryClientProvider>
+  )
+}
 function Private() {
   const { data, isPending, error } = auth.useSession()
   const l = useLocation()
@@ -38,7 +47,7 @@ function Private() {
       </div>
     )
   return data ? (
-    <Outlet key={data.user.id} />
+    <Workspace key={data.user.id} />
   ) : (
     <Navigate replace to={'/login?next=' + encodeURIComponent(l.pathname + l.search)} />
   )
@@ -53,6 +62,7 @@ function Brand() {
 }
 function App() {
   const [dark, toggle] = useState(document.documentElement.dataset.theme === 'dark')
+  const menuButton = useRef<HTMLButtonElement>(null)
   const [open, menu] = useState(false)
   const { pathname, hash, key } = useLocation()
   const user = auth.useSession().data?.user
@@ -83,10 +93,17 @@ function App() {
   }, [dark])
   return (
     <>
-      <header>
+      <header
+        onKeyDown={(e) => {
+          if (open && e.key === 'Escape') {
+            menu(false)
+            menuButton.current?.focus()
+          }
+        }}
+      >
         <div className="wrap row">
           <Brand />
-          <nav className={open ? 'open' : ''}>
+          <nav id="site-navigation" aria-label="Main" className={open ? 'open' : ''}>
             {Object.entries(links).map(([url, title]) => (
               <NavLink
                 key={url}
@@ -99,7 +116,7 @@ function App() {
             ))}
           </nav>
           <div className="account">
-            <button aria-label="Toggle theme" onClick={() => toggle(!dark)}>
+            <button aria-pressed={dark} aria-label="Dark mode" onClick={() => toggle(!dark)}>
               {dark ? <Sun /> : <Moon />}
             </button>
             {user ? (
@@ -119,6 +136,8 @@ function App() {
             )}
             <button
               className="mobile"
+              ref={menuButton}
+              aria-controls="site-navigation"
               aria-expanded={open}
               aria-label="Menu"
               onClick={() => menu(!open)}
@@ -160,11 +179,9 @@ function App() {
 createRoot(document.getElementById('root')!).render(
   <MotionConfig reducedMotion="user">
     <LazyMotion features={loadAnimation}>
-      <QueryClientProvider client={cache}>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </QueryClientProvider>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </LazyMotion>
   </MotionConfig>,
 )

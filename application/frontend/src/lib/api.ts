@@ -3,9 +3,10 @@ import { QueryClient, useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 export const base = import.meta.env.VITE_API_URL || 'http://localhost:4100'
 export const auth = createAuthClient({ baseURL: base })
-export const cache = new QueryClient({
-  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-})
+export const createCache = () =>
+  new QueryClient({
+    defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
+  })
 export type Settings = {
   prompt: string
   negativePrompt: string
@@ -43,9 +44,10 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
   })
   if (!r.ok) {
     if (r.status === 401) {
-      cache.clear()
-      void auth.getSession().then(() => location.replace('/login'))
+      location.replace('/login')
     }
+    if (r.status === 429 && (await r.json().catch(() => null))?.error === 'DAILY_LIMIT')
+      throw Error('The studio has reached its daily limit. Try again after midnight UTC.')
     throw Error(messages[r.status] || 'Request failed. Please try again.')
   }
   return r.status === 204 ? (undefined as T) : await r.json()

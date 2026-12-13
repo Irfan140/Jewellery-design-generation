@@ -1,3 +1,4 @@
+import { liveBudget } from '../src/repositories/usage.repository'
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { database } from './postgres'
 import { envSchema } from '../src/config/env'
@@ -179,4 +180,55 @@ test('Google callback requires the cookie from the same login attempt', async ()
   expect(await callback('')).toBe('state_mismatch')
   expect(await callback(cookie)).toBe('access_denied')
   expect(await callback(cookie)).toBe('state_mismatch')
+})
+
+test('daily budget is shared, counts failures and stops dispatch at the limit', async () => {
+  const budget = liveBudget(pg.db, 2)
+  let calls = 0
+  const service = designService(
+    designRepository(pg.db),
+    async () => {
+      calls++
+      throw Error('upstream failed')
+    },
+    budget,
+  )
+  const input = createDesignSchema.parse({ prompt: 'gold' })
+  await expect(service.create('one', input)).rejects.toThrow('upstream failed')
+  const results = await Promise.allSettled([budget(), liveBudget(pg.db, 2)()])
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+  await expect(service.create('two', input)).rejects.toThrow('DAILY_LIMIT')
+  expect(calls).toBe(1)
+  await expect(liveBudget(pg.db, 0)()).rejects.toThrow('DAILY_LIMIT')
+})
+
+test('rejects oversized inference responses before JSON parsing', async () => {
+  const generate = inferenceService(env, async () => new Response(new Uint8Array(3100001)))
+  await expect(generate(createDesignSchema.parse({ prompt: 'studs' }))).rejects.toThrow(
+    'INFERENCE_TOO_LARGE',
+  )
+})
+
+test('rejects accidental live endpoint in mock mode and invalid database text', () => {
+  expect(envSchema.safeParse({ ...env, INFERENCE_URL: 'https://test.modal.run' }).success).toBe(
+    false,
+  )
+  expect(createDesignSchema.safeParse({ prompt: 'test\0' }).success).toBe(false)
+})
+
+test('rejects overlapping generation and releases user lock after failure', async () => {
+  let finish!: () => void
+  const waiting = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  const service = designService(designRepository(pg.db), async () => {
+    await waiting
+    throw Error('cancelled')
+  })
+  const input = createDesignSchema.parse({ prompt: 'studs' })
+  const first = service.create('same', input)
+  await expect(service.create('same', input)).rejects.toThrow('GENERATION_IN_PROGRESS')
+  finish()
+  await expect(first).rejects.toThrow('cancelled')
+  await expect(service.create('same', input)).rejects.toThrow('cancelled')
 })

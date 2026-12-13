@@ -2,8 +2,18 @@ import { z } from 'zod'
 
 const seed = z.number().int().min(0).max(4294967295)
 export const createDesignSchema = z.strictObject({
-  prompt: z.string().trim().min(1).max(500),
-  negativePrompt: z.string().trim().max(500).default(''),
+  prompt: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .refine((text) => !text.includes('\0'), 'Invalid character'),
+  negativePrompt: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((text) => !text.includes('\0'), 'Invalid character')
+    .default(''),
   seed: seed.optional(),
   strength: z.number().min(0).max(1.2).default(0.8),
   steps: z.number().int().min(5).max(50).default(25),

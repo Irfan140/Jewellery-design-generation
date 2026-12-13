@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { Sparkles, SlidersHorizontal, LoaderCircle, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
 import gallery from '../lib/gallery.json'
-import { cache, request, type Design, type Settings } from '../lib/api'
+import { request, type Design, type Settings } from '../lib/api'
 import { Button } from '../components/ui'
 import { DesignView } from './Library'
 
@@ -37,6 +37,7 @@ export function Studio() {
   )
 }
 function Editor({ initial }: { initial: Settings }) {
+  const cache = useQueryClient()
   const [prompt, set] = useState(initial.prompt)
   const [example, cycle] = useState(0)
   const generate = useMutation({

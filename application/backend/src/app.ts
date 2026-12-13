@@ -20,7 +20,14 @@ export function createApp(env: Env, logger: Logger, auth: Auth, designs: DesignS
     res.json({ status: 'ok' })
   })
   // Better Auth reads the original request stream, before Express parses JSON.
-  app.all('/api/auth/*splat', toNodeHandler(auth))
+  app.all(
+    '/api/auth/*splat',
+    (_req, res, next) => {
+      res.set('Cache-Control', 'private, no-store')
+      next()
+    },
+    toNodeHandler(auth),
+  )
   app.use(express.json({ limit: '16kb' }))
   app.use('/api/designs', designRoutes(auth, designs))
   app.use((_req, res) => {
