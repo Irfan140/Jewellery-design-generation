@@ -1,0 +1,57 @@
+# RingFIR backend
+
+Bun runs Express on port 4100. Better Auth manages cookie sessions. Prisma stores accounts, generation settings and private PNGs in PostgreSQL. Only the backend calls FastAPI.
+
+## Local setup
+
+Use Bun, Node.js 22.12+ for the Prisma CLI and Docker Compose. From `application/backend` run
+
+```sh
+bun install
+cp -n .env.example .env
+```
+
+For a new environment, generate a unique BETTER_AUTH_SECRET with `openssl rand -hex 32`. Replace the development password in both POSTGRES_PASSWORD and DATABASE_URL before starting Compose. Use the same INFERENCE_API_KEY as in the inference service. Keep secrets out of Vite and Git.
+
+```sh
+docker compose up -d --wait
+bun run db:generate
+bun run db:migrate
+bun run check
+bun run dev
+```
+
+Check `curl http://localhost:4100/health`. For generation start the [mock inference service](../inference/README.md) in another terminal. To switch to Modal, set INFERENCE_MODE to live and INFERENCE_URL to the HTTPS web endpoint ending in .modal.run without a trailing slash. Restart the backend. Allow over 155 seconds for the client timeout during cold starts.
+
+## Authentication
+
+Use localhost consistently for the browser and API. Send JSON and include `credentials: "include"` in frontend requests. Keep frontend and API on the same site in production with HTTPS. Register a Google web client with redirect URI `http://localhost:4100/api/auth/callback/google`. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET together and restart. Production requires both credentials and the corresponding public backend callback URI.
+
+- POST /api/auth/sign-up/email accepts name, email and password (10–128 characters).
+- POST /api/auth/sign-in/email accepts email and password.
+- POST /api/auth/sign-in/social accepts `{"provider":"google","callbackURL":"http://localhost:5173/"}`. Navigate to the returned URL.
+- GET /api/auth/get-session returns the current session.
+- POST /api/auth/sign-out accepts an empty JSON object.
+
+Automatic account linking is disabled. Email verification and password recovery mail delivery are outside this version.
+
+## Designs
+
+Try these requests with the server running. Use a fresh local test address.
+
+```sh
+api=http://localhost:4100/api
+cookies=$(mktemp)
+curl -sS -c "$cookies" "$api/auth/sign-up/email" --json '{"name":"Demo","email":"demo@example.com","password":"local-demo-1234"}'
+curl -sS -b "$cookies" "$api/designs" --json '{"prompt":"Gold hoops with green gemstones","seed":519}'
+curl -sS -b "$cookies" "$api/designs?page=1&limit=12"
+rm "$cookies"
+```
+
+POST /api/designs generates and saves one image. Optional settings include negativePrompt, guidanceScale, strength, steps and seed. Each server process allows five generation requests per minute and one active generation per user. Use shared limits before scaling horizontally.
+
+GET /api/designs supports favorite=true. GET /api/designs/:id returns metadata. Append /image for the PNG or /image?download=1 to download. PATCH /api/designs/:id with `{"favorite":true}` updates a favourite. DELETE /api/designs/:id removes the record and PNG.
+
+## Development
+
+Routes invoke controllers that parse Zod schemas and call services. Repositories isolate Prisma queries. Models define response shapes. Middleware handles origins, sessions and errors. Pino logs request metadata. Run `bun run lint:fix` and `bun run format` before `bun run check`. Tests apply the migration to embedded PostgreSQL using PGlite and simulate inference without GPU calls.

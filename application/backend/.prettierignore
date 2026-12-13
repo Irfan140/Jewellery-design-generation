@@ -1,0 +1,4 @@
+src/generated
+coverage
+bun.lock
+prisma/migrations
