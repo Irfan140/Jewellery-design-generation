@@ -88,3 +88,31 @@ docker run --rm --env-file .env -p 127.0.0.1:8000:8000 ringfir-api
 ```
 
 For a CUDA-enabled Docker host build with --build-arg MODE=live and run with --gpus all, -e INFERENCE_MODE=live and a read-only bind mount from the adapter file to /models/pytorch_lora_weights.safetensors. Ensure LORA_PATH points to that container path. No weights or environment files are baked into the Docker image.
+
+## Deployment checks and timing
+
+GET / returns links to /health and /docs without allocating a GPU. The GPU worker loads the verified Original 1200 adapter into the U-Net only. It retains the safety checker. CUDA unavailability and GPU memory exhaustion return HTTP 503. Check the worker logs before retrying. Never retry a failed batch automatically.
+
+Set GPU_IDLE_SECONDS in the deploying shell or local .env before running Modal. The default is 30 and the supported range here is 2 to 3600. Redeploy after changing it. A longer window can reduce cold starts but increases potential idle charges. This setting is read on the deploying machine, independent of the runtime secret.
+
+Run the benchmark from this directory. The second command sends three billable live requests, one image per request. Use the permanent HTTPS URL printed by Modal and the matching API key.
+
+```sh
+.venv/bin/python benchmark.py
+.venv/bin/python benchmark.py "$INFERENCE_URL" --expect live --runs 3
+```
+
+Results in outputs/benchmark-live.json separate client elapsed time from generation_time reported by the API. The latter includes GPU queueing, startup, transfer to the gateway and PNG encoding. The subsequent mean excludes the first request. Confirm worker reuse from the gpu_generation log before calling requests warm. Its cold field indicates that the pipeline needed loading. The load_seconds and render_seconds fields exclude scheduling and network transit. Rendering includes safety checks and PNG encoding.
+
+### Temporary deployment baseline
+
+Four successful T4 smoke requests at seed 519, 512 x 512, 25 steps, guidance 7 and strength 0.8 gave the following server times before the loader changes.
+
+| Request | Seconds | Observation |
+| --- | ---: | --- |
+| 1 | 69.9142 | Initial download and load |
+| 2 | 35.1665 | Pipeline loaded again |
+| 3 | 6.9711 | No reload logged |
+| 4 | 7.0409 | No reload logged |
+
+The last two averaged 7.006 seconds. The dashboard showed $0.05 total usage including $0.04 for T4 in the observed window. This includes idle and startup costs. The small sample cannot predict a monthly bill. Verify the updated loader with smoke.py after deployment.

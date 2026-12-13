@@ -9,11 +9,7 @@ from urllib.request import Request, urlopen
 from app.core.config import Settings
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("url", nargs="?", default="http://127.0.0.1:8000")
-    parser.add_argument("--expect", choices=["mock","live"], default="mock")
-    args = parser.parse_args()
+def client(parser, args):
     url = urlsplit(args.url)
     if url.scheme != "https" and url.hostname not in {"127.0.0.1", "localhost"}:
         parser.error("Use HTTPS for remote inference")
@@ -25,9 +21,17 @@ def main():
         with urlopen(req, timeout=155) as res:
             return json.load(res)
 
-    model = call("/v1/model")
-    if model["mode"] != args.expect:
+    if call("/v1/model")["mode"] != args.expect:
         raise SystemExit("Unexpected inference mode. Generation skipped.")
+    return call
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("url", nargs="?", default="http://127.0.0.1:8000")
+    parser.add_argument("--expect", choices=["mock","live"], default="mock")
+    args = parser.parse_args()
+    call = client(parser, args)
     payload = {"prompt": "A pair of gold-tone hoops with a green heart on each hoop.", "seed": 519}
     result = call("/v1/generate", json.dumps(payload).encode())
     img = result["images"][0]

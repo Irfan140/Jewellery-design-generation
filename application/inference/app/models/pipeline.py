@@ -16,25 +16,52 @@ def verify_weights(path: Path):
         raise ValueError("Expected the verified Original 1200 adapter")
 
 
+class GPUUnavailable(Exception):
+    pass
+
+
+def attach_adapter(pipe, path):
+    state, alphas = pipe.lora_state_dict(str(path.parent), weight_name=path.name)
+    if not state or any(not key.startswith("unet.") for key in state):
+        raise ValueError("Expected U-Net-only LoRA weights")
+    pipe.load_lora_into_unet(state, network_alphas=alphas, unet=pipe.unet,
+                             adapter_name="original_1200")
+    if "original_1200" not in pipe.unet.peft_config:
+        raise RuntimeError("Adapter registration failed")
+
+
 def load_pipeline(weights: Path):
     verify_weights(weights)
     os.environ["USE_TF"] = "0"
     import torch
-    from diffusers import StableDiffusionPipeline
-    from transformers import CLIPTextModel
+    import diffusers
+    from diffusers import AutoencoderKL, StableDiffusionPipeline, UNet2DConditionModel
+    from diffusers.pipelines.stable_diffusion.safety_checker import StableDiffusionSafetyChecker
+    from transformers import CLIPImageProcessor, CLIPTextModel, CLIPTokenizer
 
     if not torch.cuda.is_available():
-        raise RuntimeError("Live inference requires CUDA")
-    encoder = CLIPTextModel.from_pretrained(
-        BASE, subfolder="text_encoder", dtype=torch.float16, use_safetensors=True
+        raise GPUUnavailable("Live inference requires CUDA")
+
+    # Download one consistent snapshot. Diffusers 0.35 uses torch_dtype, while
+    # Transformers 4.57 expects dtype for both CLIP models.
+    folder = Path(StableDiffusionPipeline.download(BASE, use_safetensors=True))
+    config = StableDiffusionPipeline.load_config(str(folder))
+    library, name = config["scheduler"]
+    if library != "diffusers" or not name.endswith("Scheduler"):
+        raise ValueError("Unexpected base model scheduler")
+    scheduler = getattr(diffusers, name).from_pretrained(folder / "scheduler")
+    diffusion = dict(torch_dtype=torch.float16, use_safetensors=True)
+    clip = dict(dtype=torch.float16, use_safetensors=True)
+    pipe = StableDiffusionPipeline(
+        vae=AutoencoderKL.from_pretrained(folder / "vae", **diffusion),
+        unet=UNet2DConditionModel.from_pretrained(folder / "unet", **diffusion),
+        text_encoder=CLIPTextModel.from_pretrained(folder / "text_encoder", **clip),
+        tokenizer=CLIPTokenizer.from_pretrained(folder / "tokenizer"),
+        scheduler=scheduler,
+        safety_checker=StableDiffusionSafetyChecker.from_pretrained(folder / "safety_checker", **clip),
+        feature_extractor=CLIPImageProcessor.from_pretrained(folder / "feature_extractor"),
     )
-    pipe = StableDiffusionPipeline.from_pretrained(
-        BASE, torch_dtype=torch.float16, use_safetensors=True, text_encoder=encoder
-    )
-    if pipe.safety_checker is None:
-        raise RuntimeError("Missing safety checker")
-    pipe.load_lora_weights(str(weights.parent), weight_name=weights.name,
-                           adapter_name="original_1200")
+    attach_adapter(pipe, weights)
     pipe.set_progress_bar_config(disable=True)
     return pipe.to("cuda")
 

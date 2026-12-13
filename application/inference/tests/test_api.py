@@ -130,3 +130,47 @@ class ApiTests(unittest.TestCase):
                 render(pipe, payload, [137], monotonic()+10)
             with self.assertRaises(TimeoutError):
                 render(pipe, payload, [137], monotonic()-1)
+
+    def test_root(self):
+        status, info = self.request("/", key=None)
+        self.assertEqual(status, 200)
+        self.assertEqual(info["health"], "/health")
+
+    def test_oom_releases_model(self):
+        import types
+        class FakeOOM(RuntimeError):
+            pass
+        torch = types.SimpleNamespace(cuda=types.SimpleNamespace(OutOfMemoryError=FakeOOM))
+        engine = LocalGenerator(Settings(api_key=KEY, mode="live"))
+        engine.pipe = object()
+        self.api.state.generate = engine
+        with patch.dict("sys.modules", {"torch": torch}), \
+             patch("app.services.generation.render", side_effect=FakeOOM(KEY)):
+            status, result = self.request("/v1/generate", {"prompt": "x"})
+        self.assertEqual(status, 503)
+        self.assertNotIn(KEY, str(result))
+        self.assertIsNone(engine.pipe)
+        self.assertFalse(engine.lock.locked())
+
+    def test_adapter_registration(self):
+        from app.models.pipeline import attach_adapter
+        pipe = MagicMock()
+        pipe.unet.peft_config = {"original_1200": object()}
+        state = {"unet.attn.lora.down.weight": object()}
+        pipe.lora_state_dict.return_value = state, None
+        attach_adapter(pipe, Path("model/test.safetensors"))
+        pipe.load_lora_into_unet.assert_called_once_with(
+            state, network_alphas=None, unet=pipe.unet, adapter_name="original_1200")
+        pipe.lora_state_dict.return_value = {"text_encoder.bad": 1}, None
+        with self.assertRaises(ValueError):
+            attach_adapter(pipe, Path("model/test.safetensors"))
+
+    def test_benchmark(self):
+        from benchmark import benchmark
+        def post(path, body):
+            status, result = self.request(path, json.loads(body))
+            self.assertEqual(status, 200)
+            return result
+        report = benchmark(post, 3, "mock")
+        self.assertEqual(len(report["requests"]), 3)
+        self.assertNotIn("base64", str(report))

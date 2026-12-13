@@ -3,7 +3,8 @@ from threading import Lock
 from time import monotonic
 
 from app.core.config import EngineSettings
-from app.models.pipeline import load_pipeline, render
+from app.models.pipeline import GPUUnavailable, load_pipeline, render
+from app.utils.logger import event
 
 
 class Busy(Exception):
@@ -25,13 +26,27 @@ class LocalGenerator:
         if not self.lock.acquire(blocking=False):
             raise Busy
         try:
-            deadline = monotonic() + self.settings.timeout
-            if self.pipe is None:
+            start = monotonic()
+            deadline = start + self.settings.timeout
+            cold = self.pipe is None
+            if cold:
                 self.pipe = load_pipeline(self.settings.weights)
-            return render(self.pipe, request, seeds, deadline)
-        except (TimeoutError, RuntimeError):
-            # Discard scheduler state after an interrupted run or CUDA failure.
+            ready = monotonic()
+            images = render(self.pipe, request, seeds, deadline)
+            end = monotonic()
+            event("gpu_generation", cold=cold, load_seconds=round(ready-start, 4),
+                  render_seconds=round(end-ready, 4), count=len(images), steps=request.steps)
+            return images
+        except TimeoutError:
             self.pipe = None
+            raise
+        except (RuntimeError, MemoryError) as exc:
+            self.pipe = None
+            # Keep torch optional for mock-only installations.
+            import torch
+            if isinstance(exc, (MemoryError, torch.cuda.OutOfMemoryError)):
+                event("gpu_memory_exhausted")
+                raise GPUUnavailable("Insufficient GPU memory") from None
             raise
         finally:
             self.lock.release()

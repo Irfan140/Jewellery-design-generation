@@ -1,16 +1,13 @@
 """Deploy from application/inference with modal deploy modal_app.py."""
 from functools import lru_cache
 from pathlib import Path
+import os
 
 import modal
 
 root = Path(__file__).resolve().parent
-weights = root.parents[1] / "data/original_1200/pytorch_lora_weights.safetensors"
 remote_weights = "/models/pytorch_lora_weights.safetensors"
 project = root / "pyproject.toml"
-if modal.is_local():
-    from app.models.pipeline import verify_weights
-    verify_weights(weights)
 
 app = modal.App("ringfir-inference")
 base = modal.Image.debian_slim(python_version="3.12")
@@ -19,8 +16,22 @@ gpu = (
     base.pip_install_from_pyproject(str(project), optional_dependencies=["live"])
     .env({"HF_HOME": "/cache/huggingface", "USE_TF": "0"})
     .add_local_python_source("app")
-    .add_local_file(str(weights), remote_weights)
 )
+# Only the deploying machine has the repository and the local adapter.
+idle_seconds = 30
+if modal.is_local():
+    from dotenv import dotenv_values
+    config = dotenv_values(root / ".env")
+    idle_seconds = int(os.getenv("GPU_IDLE_SECONDS", config.get("GPU_IDLE_SECONDS", "30")))
+    if not 2 <= idle_seconds <= 3600:
+        raise ValueError("GPU_IDLE_SECONDS must be between 2 and 3600")
+    from app.core.config import DEFAULT_PATH
+    from app.models.pipeline import verify_weights
+
+    weights = (root / DEFAULT_PATH).resolve()
+    verify_weights(weights)
+    gpu = gpu.add_local_file(str(weights), remote_weights)
+
 cache = modal.Volume.from_name("ringfir-model-cache", create_if_missing=True)
 
 
@@ -32,13 +43,15 @@ def worker():
 
 
 @app.function(image=gpu, gpu="T4", max_containers=1, min_containers=0,
-              scaledown_window=30, timeout=150, volumes={"/cache": cache})
+              scaledown_window=idle_seconds, timeout=150, volumes={"/cache": cache})
 def run_gpu(payload, seeds):
-    from app.models.pipeline import Filtered
+    from app.models.pipeline import Filtered, GPUUnavailable
     from app.schemas.generation import Generation
 
     try:
         return "ok", worker()(Generation.model_validate(payload), seeds)
+    except GPUUnavailable:
+        return "unavailable", []
     except Filtered:
         return "filtered", []
     except TimeoutError:
@@ -51,7 +64,7 @@ def run_gpu(payload, seeds):
 def web():
     from app.core.config import Settings
     from app.main import create_app
-    from app.models.pipeline import Filtered
+    from app.models.pipeline import Filtered, GPUUnavailable
 
     settings = Settings.load().model_copy(update={"mode": "live"})
 
@@ -59,9 +72,11 @@ def web():
         call = run_gpu.spawn(payload.model_dump(), seeds)
         try:
             status, images = call.get(timeout=settings.timeout)
-        except TimeoutError:
+        except (TimeoutError, modal.exception.TimeoutError):
             call.cancel()
-            raise
+            raise TimeoutError from None
+        if status == "unavailable":
+            raise GPUUnavailable
         if status == "filtered":
             raise Filtered
         if status == "timeout":
