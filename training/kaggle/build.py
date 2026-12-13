@@ -1,4 +1,4 @@
-"""Build the notebook snapshot and optional Kaggle dataset from the project root."""
+"""Build the notebook snapshot and optional Kaggle dataset from training/."""
 import base64
 import io
 import json
@@ -7,9 +7,12 @@ import sys
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 
 
+TRAINING = Path(__file__).resolve().parents[1]
+
+
 def dataset(root):
     rows = [json.loads(s) for s in (root / "metadata.jsonl").read_text().splitlines()]
-    with ZipFile("kaggle/ringfir_training.zip", "w", ZIP_STORED) as archive:
+    with ZipFile(TRAINING / "kaggle/ringfir_training.zip", "w", ZIP_STORED) as archive:
         archive.write(root / "metadata.jsonl", "metadata.jsonl")
         for row in rows:
             archive.write(root / row["file_name"], row["file_name"])
@@ -20,9 +23,9 @@ def bundle():
     with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
         for pattern in ("src/**/*.py", "configs/*.yaml", "requirements.txt",
                         "train.py", "evaluate.py", "tune.py"):
-            for path in sorted(Path(".").glob(pattern)):
+            for path in sorted(TRAINING.glob(pattern)):
                 if "__pycache__" not in path.parts:
-                    archive.write(path)
+                    archive.write(path, path.relative_to(TRAINING))
     return base64.b64encode(buffer.getvalue()).decode()
 
 
@@ -163,6 +166,6 @@ for folder in folders:
     display(FileLink(os.path.relpath(archive)))''')
 notebook = dict(cells=cells, nbformat=4, nbformat_minor=5,
                 metadata={"kernelspec": {"name":"python3", "display_name":"Python 3", "language":"python"}})
-Path("kaggle/kaggle_train.ipynb").write_text(json.dumps(notebook, indent=1))
+(TRAINING / "kaggle/kaggle_train.ipynb").write_text(json.dumps(notebook, indent=1))
 if "--data" in sys.argv:
-    dataset(Path("data/ringfir_captioned"))
+    dataset(TRAINING.parent / "data/ringfir_captioned")

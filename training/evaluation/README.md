@@ -33,4 +33,4 @@ Overall scores equally weight all four criteria. The final summary column counts
 
 ## Reproduce
 
-Run `python3 evaluation/review.py` with Pillow installed and both original ZIPs in data/. Set REVIEW_SHEETS=1 to regenerate the anonymous review sheets. The script applies saved ratings in their original order. Use the original archives only. The per-run CSVs include the shared base. Use scores.csv for pooled analysis to avoid counting it twice. Open compare.html offline to inspect all nine settings for each prompt and seed.
+From `training/`, run `python3 evaluation/review.py` with Pillow installed and both original ZIPs in ../data/. Set REVIEW_SHEETS=1 to regenerate the anonymous review sheets. The script applies saved ratings in their original order. Use the original archives only. The per-run CSVs include the shared base. Use scores.csv for pooled analysis to avoid counting it twice. Open compare.html offline to inspect all nine settings for each prompt and seed.

@@ -1,11 +1,11 @@
 import argparse
 from pathlib import Path
 
-from src.utils.config import load
+from src.utils.config import DEFAULT_CONFIG, load
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/train.yaml")
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--adapter", default="outputs/best")
     parser.add_argument("--output", default="outputs/evaluation")
     parser.add_argument("--strength", type=float, default=1.0)

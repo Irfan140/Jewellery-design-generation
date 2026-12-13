@@ -2,7 +2,7 @@ from pathlib import Path
 import csv,json,io,zipfile,random,hashlib,math,statistics
 from PIL import Image
 out=Path(__file__).resolve().parent
-root=out.parents[1]
+root=out.parents[2]
 data=root/'data'
 z=zipfile.ZipFile(data/'trial2_comparison.zip')
 base=zipfile.ZipFile(data/'ringfir_1200_full.zip')

@@ -6,11 +6,17 @@ from pathlib import Path
 import yaml
 
 
-def load(path="configs/train.yaml"):
+TRAINING_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG = TRAINING_DIR / "configs/train.yaml"
+
+
+def load(path=DEFAULT_CONFIG):
     path = Path(path)
     config = yaml.safe_load(path.read_text())
     for key in ("model", "data"):
         config[key] = yaml.safe_load((path.parent / config[key + "_config"]).read_text())
+    if path.resolve() == DEFAULT_CONFIG:
+        config["data"]["root"] = str((TRAINING_DIR / config["data"]["root"]).resolve())
     return config
 
 
@@ -23,7 +29,7 @@ def apply_params(cfg, params):
 
 def arguments(tuning=False):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/train.yaml")
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--data")
     parser.add_argument("--output")
     parser.add_argument("--steps", type=int)

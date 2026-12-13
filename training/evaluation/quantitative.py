@@ -1,4 +1,4 @@
-"""Run from project root. Use --clip for the semantic evaluation."""
+"""Run from training/. Use --clip for the semantic evaluation."""
 import argparse
 import csv
 import hashlib
@@ -142,8 +142,8 @@ def main(root, out, clip=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--data', default='data', type=Path)
-    parser.add_argument('--out', default='evaluation/quantitative', type=Path)
+    parser.add_argument('--data', default=Path(__file__).resolve().parents[2] / 'data', type=Path)
+    parser.add_argument('--out', default=Path(__file__).resolve().parent / 'quantitative', type=Path)
     parser.add_argument('--clip', action='store_true')
     args = parser.parse_args()
     main(args.data, args.out, args.clip)

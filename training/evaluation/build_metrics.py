@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import zipfile
 
+training = Path(__file__).resolve().parents[1]
 cells = []
 def add(source, markdown=False):
     cell = dict(id=f'metrics-{len(cells)}', metadata={},
@@ -22,7 +23,7 @@ import torch
 if tuple(map(int, torch.__version__.split(".")[:2])) < (2,6):
     raise RuntimeError("Choose a Kaggle image with PyTorch >= 2.6 for CLIP weight loading")
 print(torch.__version__)''')
-add(Path('evaluation/quantitative.py').read_text().split("if __name__")[0])
+add((training / 'evaluation/quantitative.py').read_text().split("if __name__")[0])
 add('''import shutil
 work = Path("/kaggle/working")
 inputs = work / "eval_archives"
@@ -42,12 +43,12 @@ display(summary.sort_values("clip_cosine", ascending=False))
 archive = shutil.make_archive(str(out), "zip", root_dir=out)
 display(FileLink(str(Path(archive).relative_to(work))))''')
 add("""**Read the scores** — CLIP cosine measures alignment to the assigned text. Margin subtracts the best competing prompt's cosine. Top-1 is the fraction for which the assigned prompt ranked first among these ten. All three use higher values for stronger alignment. SSIM to base measures structural resemblance to the matched base output. Seed distance measures variation across seeds. Neither is a quality score. Interpret alongside visual review.""", True)
-Path('kaggle/kaggle_metrics.ipynb').write_text(json.dumps(dict(cells=cells, nbformat=4, nbformat_minor=5,
+(training / 'kaggle/kaggle_metrics.ipynb').write_text(json.dumps(dict(cells=cells, nbformat=4, nbformat_minor=5,
     metadata=dict(kernelspec=dict(name='python3',display_name='Python 3',language='python'))),indent=1))
-with zipfile.ZipFile('kaggle/ringfir_metrics_input.zip','w') as dest:
+with zipfile.ZipFile(training / 'kaggle/ringfir_metrics_input.zip','w') as dest:
     for n in (1200,2400):
         name=f'ringfir_{n}_full'
-        with zipfile.ZipFile(f'data/{name}.zip') as archive:
+        with zipfile.ZipFile(training.parent / f'data/{name}.zip') as archive:
             for file in archive.namelist():
                 if file=='settings.json' or file.startswith('p') and file.endswith('.png'):
                     dest.writestr(f'{name}/{file}', archive.read(file))

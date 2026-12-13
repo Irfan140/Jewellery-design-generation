@@ -6,4 +6,4 @@ Each setting used the same ten prompts and three seeds. Top-1 measures whether C
 
 Visual scores are AI assessments of shuffled thumbnails. The same images were used for model selection, so reserve fresh prompts and seeds for a final blind human evaluation. Compare the base, 1,200 at 0.8 and 1,200 at 1.0 before spending more on training.
 
-Run python3 evaluation/combine.py from the project root to regenerate the CSVs from data/ringfir_metrics.zip and the visual and structural evaluations. Checkpoint 0 denotes the shared base. Each CSV reports means except the sample and correct counts. images.csv contains individual ratings and metrics. settings.json records the CLIP revision and generation settings.
+From `training/`, run python3 evaluation/combine.py to regenerate the CSVs from ../data/ringfir_metrics.zip and the visual and structural evaluations. Checkpoint 0 denotes the shared base. Each CSV reports means except the sample and correct counts. images.csv contains individual ratings and metrics. settings.json records the CLIP revision and generation settings.

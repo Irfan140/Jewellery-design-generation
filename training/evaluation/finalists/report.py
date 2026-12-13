@@ -8,7 +8,7 @@ from statistics import mean
 out = Path(__file__).resolve().parent
 ratings = (out / 'ratings.txt').read_text().split()
 fields = ['prompt_match', 'symmetry', 'detail', 'plausibility']
-with zipfile.ZipFile(out.parents[1] / 'data/ringfir_final_ad6iby5m.zip') as z:
+with zipfile.ZipFile(out.parents[2] / 'data/ringfir_final_ad6iby5m.zip') as z:
     assert z.testzip() is None
     cfg = json.loads(z.read('settings.json'))
     key = json.loads(z.read('key.json'))

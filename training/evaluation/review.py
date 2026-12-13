@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 out = Path(__file__).resolve().parent
-archives = [zipfile.ZipFile(out.parent/'data'/f'ringfir_{k}_full.zip') for k in (1200,2400)]
+archives = [zipfile.ZipFile(out.parents[1]/'data'/f'ringfir_{k}_full.zip') for k in (1200,2400)]
 def read(z):
     assert z.testzip() is None
     cfg=json.loads(z.read('settings.json'))

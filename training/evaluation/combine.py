@@ -25,7 +25,7 @@ def save(name, records):
         w.writerows(records)
 
 
-with ZipFile(root.parent/'data/ringfir_metrics.zip') as z:
+with ZipFile(root.parents[1]/'data/ringfir_metrics.zip') as z:
     assert z.testzip() is None
     cfg = json.loads(z.read('settings.json'))
     for k,v in json.loads((root/'quantitative/settings.json').read_text()).items():

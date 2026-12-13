@@ -10,3 +10,9 @@ mlruns/
 .ipynb_checkpoints/
 /.git-local/
 *.bundle
+node_modules/
+dist/
+.env.*
+!.env.example
+/training/tuning/
+/training/tuned/
