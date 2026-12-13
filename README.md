@@ -1,6 +1,10 @@
 # Jewellery design generation using Generative AI
 
-This final-year project adapts Stable Diffusion 1.5 to generate earring designs from text. Training and evaluation run independently of the application.
+**JDG** is a final-year project that uses Stable Diffusion 1.5 and a LoRA adapter to turn text descriptions into earring concepts. Start from a gallery example or write a prompt, then compare designs, save favourites and download PNGs. The images are visual concepts that require a jeweller’s review before manufacture.
+
+![JDG home page with the design studio and featured earrings](report/figures/jdg-home.jpg)
+
+## Project structure
 
 | Directory | Purpose |
 | --- | --- |
@@ -13,7 +17,25 @@ This final-year project adapts Stable Diffusion 1.5 to generate earring designs 
 
 ## Run JDG locally
 
-Start Docker and stop any separately running JDG terminals first. On Linux or macOS, run one of these commands from the repository root after setup.
+### First setup
+
+On Linux or macOS, install Bun, Node.js 22.13+, Docker with Compose, uv and OpenSSL. For the local mock demo you can skip the training dataset, model weights, Google OAuth and Modal account.
+
+From the repository root, install the dependencies and create the backend configuration.
+
+```sh
+(cd application/backend && bun install --frozen-lockfile && cp -n .env.example .env)
+(cd application/frontend && bun install --frozen-lockfile)
+(cd application/inference && uv venv --python 3.13 && uv pip install -r pyproject.toml)
+```
+
+In `application/backend/.env`, set `BETTER_AUTH_SECRET` to the output of `openssl rand -hex 32`. Before the first database startup, generate a separate password with the same command and replace `local_dev_only` in both `POSTGRES_PASSWORD` and `DATABASE_URL`. Keep existing credentials if the database is already initialized.
+
+The mock launcher shares a temporary key between Express and FastAPI if no inference key is configured in `application/inference/.env`. For live generation, set `INFERENCE_URL` to the deployed HTTPS `.modal.run` origin without a trailing slash and set `INFERENCE_API_KEY` in `application/backend/.env`. Keep these credentials out of the frontend.
+
+### Start the application
+
+Start Docker and stop any separately running JDG terminals first. Choose one command from the repository root.
 
 | Command | Inference |
 | --- | --- |
@@ -25,10 +47,6 @@ Wait for **JDG ready**, then visit [localhost:5173](http://localhost:5173). Expr
 Press Ctrl+C before switching modes. PostgreSQL stays running. To stop it separately, run `docker compose stop postgres` from `application/backend`. The launcher leaves saved .env files unchanged. It starts Compose, generates Prisma Client and applies pending migrations to the local ringfir database on port 5433.
 
 For a port conflict, stop the conflicting server or run `JDG_PORT_OFFSET=231 bun run dev` for ports 5404 (web), 4331 (API) and 8231 (mock). Use email login with alternate ports unless you have also registered the alternate Google callback. Use a separate browser profile if running alongside another instance because localhost cookies span ports.
-
-### First setup on a new computer
-
-Install Bun, Node.js 22.13+ and Docker Compose. Run `bun install --frozen-lockfile` separately in the backend and frontend folders. Follow the [backend environment setup](application/backend/README.md) and the [mock Python setup](application/inference/README.md). For live mode set INFERENCE_URL to the HTTPS Modal web origin and INFERENCE_API_KEY to its current key in application/backend/.env. The root .env is for training. Keep all credentials local.
 
 ## Research workflow
 
@@ -47,3 +65,13 @@ The data check expects `data/ringfir_captioned/metadata.jsonl` and its images at
 Use the original 1,200-step adapter at strength 0.8 with SD 1.5, guidance 7 and 25 inference steps. Its local path is `data/original_1200/pytorch_lora_weights.safetensors`. The [final comparison](training/evaluation/finalists/README.md) documents the selection. The [studio notebook](training/kaggle/kaggle_final_studio.ipynb) runs on Kaggle with both finalist adapters attached.
 
 Edit the live research code under `training/`. The copy under `report/code/` preserves the source referenced by the report.
+
+## Report and presentation
+
+Upload the contents of [report/](report/README.txt) to Overleaf with pdfLaTeX selected. Fill in [details.tex](report/details.tex) once for both documents.
+
+- [main.tex](report/main.tex) builds the report, including the [editable ER and UML diagrams](report/diagrams/).
+- [presentation.tex](report/presentation.tex) builds the ten-slide presentation.
+- [viva.md](report/viva.md) contains the demo plan and practice questions.
+
+Generated PDFs, videos and ZIP archives in `outputs/` are local artifacts. See [AGENTS.md](AGENTS.md) for component checks and development conventions.
