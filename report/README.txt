@@ -2,15 +2,15 @@ Jewellery design generation using Generative AI
 
 Upload the ZIP as a new Overleaf project. Select main.tex as the main document
 and pdfLaTeX as compiler. Edit details.tex before submission. The numbered
-sections in chapters/ are loaded in order. The PDF preview supplied separately
-uses another renderer, so layout, equation typography and pagination will differ.
+sections in chapters/ are loaded in order. The PDF preview was compiled
+with pdfLaTeX. Recompile twice after changing the contents or page layout.
 
 This preliminary report uses an independent A4 layout. Check your institutional
 template, AI disclosure, data citation and image permissions before publishing.
 The research references are in chapters/20.tex. No student identity, approval,
 signature, participant ratings or dataset licence has been invented.
 
-code/ contains the project source snapshot and Kaggle notebooks. The appendix
+code/ contains the training source snapshot and Kaggle notebooks. The appendix
 reads excerpts directly from code/src. Preserve paths when editing. Run Python
 in a separate local or Kaggle environment, not in Overleaf. The included scripts
 expect the original project directory layout. Copy evidence/evaluation into

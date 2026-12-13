@@ -22,6 +22,7 @@
 \lstset{language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,keywordstyle=\color{ink}\bfseries,commentstyle=\color{gold},frame=single,rulecolor=\color{ink!25}}
 \emergencystretch=3em
 \begin{document}
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \sffamily\color{ink}
 {\large\University\par}\Department\par
@@ -30,7 +31,7 @@
 \vspace{5mm}
 {\raggedright\fontsize{30}{35}\selectfont\bfseries\ProjectTitle\par}
 \vspace{5mm}
-{\large Fine-tuning and evaluating Stable Diffusion for earring design\par}
+{\large From fine-tuning Stable Diffusion to the JDG earring design studio\par}
 \vspace{10mm}
 \includegraphics[width=\linewidth]{figures/source.png}
 {\small RingFIR training examples\par}
@@ -40,7 +41,8 @@
 Supervisor \quad\Supervisor\par
 \AcademicYear
 \end{titlepage}
-{\setlength{\parskip}{1pt}\tableofcontents}
+\hypersetup{pageanchor=true}
+{\small\setlength{\parskip}{0pt}\tableofcontents}
 \clearpage\input{chapters/01.tex}
 \clearpage\input{chapters/02.tex}
 \clearpage\input{chapters/03.tex}

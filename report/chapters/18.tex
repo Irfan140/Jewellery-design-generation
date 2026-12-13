@@ -1,4 +1,4 @@
-\section{Prototype and deployment plan}
+\section{From notebook to design studio}
 
 \subsection{Selected inference artifact}
 
@@ -10,8 +10,78 @@ Import kaggle\_final\_studio.ipynb, enable a GPU and Internet, and attach ringfi
 
 A design request saves an image and a JSON record of its settings in the studio folder. To repeat the evaluation, set BENCHMARK to True. The notebook writes paired images, a randomized key, settings and score tables to a ZIP. The A/B assignments change on a new run. Preserve the matching key and collect fresh blind ratings before joining scores.
 
-\subsection{Proposed web application}
+\subsection{The JDG interface}
 
-A possible next implementation uses a React interface and a FastAPI inference service. A queue would separate incoming design requests from GPU execution. PostgreSQL could store user-approved history, while image files would reside in access-controlled storage. GPU hosting, retention and authentication remain design decisions.
+A user can start with a description or choose an example from the gallery. The gallery transfers the recorded prompt and seed into the studio. The user can then change a single attribute, such as the stone, while holding the seed fixed. History lets the user place two results side by side.
 
-The first acceptance test should recreate a saved design from its prompt, adapter digest, seed and settings on a fixed environment. Other tests should cover concurrent requests, invalid input, failed jobs, download access and deletion. No deployment latency or operating cost has yet been measured.
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.695\linewidth]{figures/jdg-home.jpg}\hfill
+\includegraphics[width=.214\linewidth]{figures/jdg-studio.jpg}
+\caption{JDG on desktop and mobile. The homepage uses promotional artwork. The gallery contains 12 outputs from the original 1,200-step evaluation. The mobile view shows the controls before generation.}
+\end{figure}
+
+\clearpage
+\section{Application architecture and data ownership}
+
+\subsection{Design requirements}
+
+A designer needs to describe an idea, save the result, revisit its settings and compare alternatives. The implementation separates interactive editing from GPU execution so that the interface can run on a laptop. The same interface supports rehearsal without GPU access.
+
+\begin{figure}[!ht]
+\centering
+\begin{tabular}{c}
+\fbox{\strut React studio and gallery in the browser}\\
+$\updownarrow$ \small Session cookie, JSON and PNG downloads\\
+\fbox{\strut Express on Bun with Better Auth, Zod and Pino}\\
+$\swarrow$ \hspace{46mm} $\searrow$\\
+\fbox{\strut Prisma and PostgreSQL}\hspace{6mm}\fbox{\strut FastAPI with a server-held key}\\
+\hspace{62mm}$\downarrow$\\
+\hspace{62mm}\fbox{\strut Local fixtures or Modal T4}
+\end{tabular}
+\caption{Application components. Express owns user access and persistence. Only the inference path requires a GPU for live generation.}
+\end{figure}
+
+\subsection{Request sequence}
+
+\begin{enumerate}
+\item A user signs in with email and password or Google. Better Auth establishes a session. Google sign-in begins and ends in the same browser so the callback can be matched to its state cookie.
+\item React combines the description and selected attributes. Express obtains the user identifier from the session and validates the request with Zod. The browser never receives the inference key.
+\item For live requests the backend reserves one attempt in PostgreSQL. FastAPI checks the key and submits the generation request to a Modal worker. The web request remains open while the worker runs.
+\item The worker applies the selected adapter and returns a 512 by 512 image. Express checks the response mode, seed and PNG metadata, then stores the result. History retrieves metadata first and requests each image separately.
+\end{enumerate}
+
+\subsection{Database relationships}
+
+One user can own many sessions, authentication accounts and designs. Each design belongs to one user. The record stores the prompts, seed, adapter identifier, strength, guidance, steps, generation time, mode, creation time, favourite flag and PNG bytes. Reading, updating and deleting designs requires the owner identifier. Verification records support authentication. A separate daily counter aggregates live attempts across accounts.
+
+\clearpage
+\section{Application verification and demonstration}
+
+\subsection{Functional checks}
+
+Ten backend tests and thirteen inference tests passed during the application audit. The backend suite exercised session handling, OAuth state checks, ownership, persistence, input validation and concurrent requests. An isolated browser test used Express, embedded PostgreSQL and a fixed image response for registration, generation, favourites, comparison, deletion and logout. The operator separately tested Google login and live generation. These checks establish functional behaviour under the tested conditions. No user study was conducted.
+
+\subsection{Observed inference latency}
+
+The deployed endpoint received three sequential requests for one pair of gold-tone hoops with a green heart on each hoop, using seed 519. The service timer measures generation handling within FastAPI. The client timer spans the HTTP request and response processing in the benchmark script.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Request & Service time (s) & Client time (s)\\
+\midrule
+1 & 5.4526 & 18.0900\\
+2 & 5.6723 & 15.1245\\
+3 & 5.6950 & 14.0482\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The final two calls averaged 5.68 seconds inside the service and 14.59 seconds at the client. An earlier live smoke request reported 106.14 seconds inside the service. Startup can dominate a short demonstration. The measurements do not isolate network, scheduling and initialization costs, and three serial requests cannot predict concurrent throughput.
+
+\subsection{Local demonstration and operating limits}
+
+With Docker running, \texttt{bun run dev} starts the local application with fixture images selected by seed. This mode demonstrates the workflow without generating new images. After stopping the first run, \texttt{bun run dev:live} connects to the configured Modal service. Only inference has been deployed externally.
+
+The application defaults to 50 live attempts per UTC day across users. Failed or timed-out attempts count because work may have begun. The database counter covers requests through Express. Direct calls to the inference endpoint fall outside this limit. Public release would require credential rotation, access controls for new registrations, storage planning and production authentication tests.

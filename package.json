@@ -1,0 +1,8 @@
+{
+  "name": "jdg-local",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs mock",
+    "dev:live": "node scripts/dev.mjs live"
+  }
+}
