@@ -1,0 +1,41 @@
+prompt,model,n,correct,clip_cosine,clip_margin,top1,prompt_match,symmetry,detail,geometry,overall
+A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,base,3,2,0.34856,0.022709,0.666667,3.0,3.666667,3.666667,3.666667,3.5
+A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,original_1200,3,3,0.344476,0.012188,1.0,2.333333,3.333333,3.333333,3.0,3.0
+A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,trial2_200,3,2,0.351011,0.010318,0.666667,2.666667,4.0,4.0,4.0,3.666667
+A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,trial2_1200,3,2,0.354848,0.013523,0.666667,3.333333,4.333333,4.0,4.0,3.916667
+A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,base,3,3,0.409147,0.078013,1.0,4.0,3.333333,4.666667,3.666667,3.916667
+A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,original_1200,3,3,0.387115,0.051857,1.0,4.0,4.666667,4.666667,4.333333,4.416667
+A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,trial2_200,3,3,0.387688,0.054046,1.0,4.0,4.333333,5.0,4.666667,4.5
+A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,trial2_1200,3,3,0.378786,0.053628,1.0,4.0,4.666667,5.0,4.666667,4.583333
+A pair of gold-tone peacock earrings with blue and green feather patterns.,base,3,3,0.380711,0.067353,1.0,3.666667,4.0,5.0,3.666667,4.083333
+A pair of gold-tone peacock earrings with blue and green feather patterns.,original_1200,3,3,0.375114,0.044312,1.0,4.666667,4.333333,5.0,4.0,4.5
+A pair of gold-tone peacock earrings with blue and green feather patterns.,trial2_200,3,3,0.383674,0.055847,1.0,3.666667,4.0,4.666667,3.333333,3.916667
+A pair of gold-tone peacock earrings with blue and green feather patterns.,trial2_1200,3,3,0.374207,0.043477,1.0,4.666667,4.666667,4.666667,4.333333,4.583333
+A pair of gold-tone butterfly stud earrings with open wings and clear stones.,base,3,3,0.37531,0.068342,1.0,4.0,3.666667,4.666667,3.666667,4.0
+A pair of gold-tone butterfly stud earrings with open wings and clear stones.,original_1200,3,3,0.384992,0.065159,1.0,4.0,4.333333,4.666667,4.0,4.25
+A pair of gold-tone butterfly stud earrings with open wings and clear stones.,trial2_200,3,3,0.382029,0.055883,1.0,4.0,4.0,4.333333,4.0,4.083333
+A pair of gold-tone butterfly stud earrings with open wings and clear stones.,trial2_1200,3,3,0.377981,0.06629,1.0,4.0,3.666667,4.333333,4.333333,4.083333
+A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,base,3,3,0.375713,0.046872,1.0,3.333333,4.666667,4.0,4.0,4.0
+A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,original_1200,3,3,0.381203,0.064702,1.0,3.333333,5.0,4.333333,4.333333,4.25
+A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,trial2_200,3,3,0.368825,0.036515,1.0,3.333333,5.0,4.666667,5.0,4.5
+A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,trial2_1200,3,3,0.380418,0.048868,1.0,3.666667,4.666667,4.333333,4.333333,4.25
+A pair of gold-tone drop earrings with white pearl-like teardrop beads.,base,3,3,0.368981,0.042908,1.0,4.333333,4.666667,4.0,4.666667,4.416667
+A pair of gold-tone drop earrings with white pearl-like teardrop beads.,original_1200,3,3,0.363213,0.039093,1.0,4.666667,4.666667,4.0,4.666667,4.5
+A pair of gold-tone drop earrings with white pearl-like teardrop beads.,trial2_200,3,3,0.365409,0.035442,1.0,4.333333,4.666667,4.333333,4.666667,4.5
+A pair of gold-tone drop earrings with white pearl-like teardrop beads.,trial2_1200,3,3,0.363722,0.036297,1.0,4.666667,5.0,4.666667,5.0,4.833333
+A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,base,3,2,0.362169,0.043243,0.666667,3.0,5.0,3.666667,4.666667,4.083333
+A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,original_1200,3,3,0.364717,0.040516,1.0,3.333333,4.333333,3.333333,4.0,3.75
+A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,trial2_200,3,2,0.37125,0.037053,0.666667,3.0,4.0,3.666667,3.333333,3.5
+A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,trial2_1200,3,2,0.362664,0.019364,0.666667,3.333333,5.0,3.666667,4.666667,4.166667
+A pair of gold-tone floral chandelier earrings with layered chains.,base,3,1,0.34618,-0.006839,0.333333,4.0,4.333333,5.0,3.666667,4.25
+A pair of gold-tone floral chandelier earrings with layered chains.,original_1200,3,1,0.344334,-0.014882,0.333333,4.666667,4.666667,5.0,4.666667,4.75
+A pair of gold-tone floral chandelier earrings with layered chains.,trial2_200,3,0,0.326638,-0.035788,0.0,4.0,4.333333,4.666667,4.0,4.25
+A pair of gold-tone floral chandelier earrings with layered chains.,trial2_1200,3,0,0.327043,-0.031966,0.0,4.333333,5.0,4.666667,4.333333,4.583333
+A pair of minimalist gold-tone earrings with open triangular frames.,base,3,3,0.377364,0.061631,1.0,2.666667,3.333333,3.0,3.0,3.0
+A pair of minimalist gold-tone earrings with open triangular frames.,original_1200,3,3,0.388655,0.070125,1.0,4.333333,4.666667,3.666667,4.666667,4.333333
+A pair of minimalist gold-tone earrings with open triangular frames.,trial2_200,3,3,0.378097,0.055468,1.0,3.0,4.0,3.333333,4.0,3.583333
+A pair of minimalist gold-tone earrings with open triangular frames.,trial2_1200,3,3,0.382327,0.068935,1.0,4.666667,4.333333,3.333333,4.333333,4.166667
+A pair of gold-tone crescent earrings with fine scalloped edges.,base,3,2,0.350966,0.021567,0.666667,2.333333,5.0,3.666667,4.0,3.75
+A pair of gold-tone crescent earrings with fine scalloped edges.,original_1200,3,3,0.353799,0.027434,1.0,3.333333,5.0,4.0,4.333333,4.166667
+A pair of gold-tone crescent earrings with fine scalloped edges.,trial2_200,3,2,0.35187,0.017896,0.666667,2.333333,5.0,3.666667,4.0,3.75
+A pair of gold-tone crescent earrings with fine scalloped edges.,trial2_1200,3,3,0.35466,0.030239,1.0,3.333333,5.0,4.0,4.333333,4.166667

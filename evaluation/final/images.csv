@@ -1,0 +1,121 @@
+model,prompt_id,prompt,seed,clip_cosine,clip_margin,top1,prompt_match,symmetry,detail,geometry,overall
+base,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,0.37186938524246216,0.03885805606842041,1,4,5,4,5,4.5
+original_1200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,0.3210814893245697,0.022472739219665527,1,2,3,3,2,2.5
+trial2_200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,0.37180814146995544,0.04161277413368225,1,3,5,4,5,4.25
+trial2_1200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,44,0.3693239688873291,0.03648632764816284,1,5,5,5,5,5
+base,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,0.3390595018863678,0.031555742025375366,1,2,2,3,2,2.25
+original_1200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,0.35982829332351685,0.009735643863677979,1,3,4,3,4,3.5
+trial2_200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,0.36073267459869385,0.01679825782775879,1,3,4,4,4,3.75
+trial2_1200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,123,0.3544697165489197,0.006414532661437988,1,3,4,3,4,3.5
+base,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,0.3347497284412384,-0.0022856593132019043,0,3,4,4,4,3.75
+original_1200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,0.35251715779304504,0.004354327917098999,1,2,3,4,3,3
+trial2_200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,0.32049325108528137,-0.02745726704597473,0,2,3,4,3,3
+trial2_1200,1,A pair of gold-tone hoop earrings with tiny black beads along the lower edge.,789,0.34074920415878296,-0.002332031726837158,0,2,4,4,3,3.25
+base,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,0.411205917596817,0.07082727551460266,1,4,3,5,4,4
+original_1200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,0.40204960107803345,0.07761743664741516,1,4,4,5,4,4.25
+trial2_200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,0.40052106976509094,0.0823567807674408,1,4,4,5,4,4.25
+trial2_1200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,44,0.3789064288139343,0.05853864550590515,1,4,4,5,4,4.25
+base,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,0.4232359230518341,0.09782755374908447,1,4,3,4,3,3.5
+original_1200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,0.3840077817440033,0.042171865701675415,1,4,5,5,5,4.75
+trial2_200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,0.38456791639328003,0.044803470373153687,1,4,5,5,5,4.75
+trial2_1200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,123,0.3796115517616272,0.04882770776748657,1,4,5,5,5,4.75
+base,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,0.392997682094574,0.06538495421409607,1,4,4,5,4,4.25
+original_1200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,0.3752877712249756,0.03578215837478638,1,4,5,4,4,4.25
+trial2_200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,0.37797507643699646,0.03497803211212158,1,4,4,5,5,4.5
+trial2_1200,2,A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.,789,0.37784120440483093,0.05351719260215759,1,4,5,5,5,4.75
+base,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,0.40048012137413025,0.06375998258590698,1,4,4,5,4,4.25
+original_1200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,0.3987736105918884,0.0682813823223114,1,5,4,5,4,4.5
+trial2_200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,0.38707152009010315,0.0615081787109375,1,4,3,5,3,3.75
+trial2_1200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,44,0.3886680603027344,0.06869688630104065,1,5,4,5,4,4.5
+base,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,0.37081629037857056,0.08266997337341309,1,4,4,5,3,4
+original_1200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,0.36750105023384094,0.04203370213508606,1,5,4,5,4,4.5
+trial2_200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,0.39853087067604065,0.0675584077835083,1,4,4,5,4,4.25
+trial2_1200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,123,0.3807787597179413,0.04759126901626587,1,5,5,5,5,5
+base,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,0.370835542678833,0.05563032627105713,1,3,4,5,4,4
+original_1200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,0.35906684398651123,0.022621750831604004,1,4,5,5,4,4.5
+trial2_200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,0.36541998386383057,0.038473308086395264,1,3,5,4,3,3.75
+trial2_1200,3,A pair of gold-tone peacock earrings with blue and green feather patterns.,789,0.3531755208969116,0.014142841100692749,1,4,5,4,4,4.25
+base,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,0.3948485553264618,0.08182382583618164,1,5,5,5,5,5
+original_1200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,0.38448500633239746,0.0546393096446991,1,5,4,5,4,4.5
+trial2_200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,0.37952300906181335,0.04332044720649719,1,5,5,5,5,5
+trial2_1200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,44,0.38316401839256287,0.06410613656044006,1,5,5,5,5,5
+base,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,0.3504121005535126,0.0708642303943634,1,3,1,4,2,2.5
+original_1200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,0.3817196190357208,0.07373100519180298,1,3,4,4,4,3.75
+trial2_200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,0.38875553011894226,0.06983694434165955,1,3,3,4,3,3.25
+trial2_1200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,123,0.36724087595939636,0.07638627290725708,1,3,1,4,4,3
+base,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,0.3806700110435486,0.052337646484375,1,4,5,5,4,4.5
+original_1200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,0.38877224922180176,0.06710630655288696,1,4,5,5,4,4.5
+trial2_200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,0.3778093159198761,0.05449160933494568,1,4,4,4,4,4
+trial2_1200,4,A pair of gold-tone butterfly stud earrings with open wings and clear stones.,789,0.3835373520851135,0.058378130197525024,1,4,5,4,4,4.25
+base,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,0.3843768239021301,0.049295276403427124,1,3,5,4,4,4
+original_1200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,0.38694384694099426,0.08499851822853088,1,4,5,5,5,4.75
+trial2_200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,0.36754879355430603,0.030628323554992676,1,3,5,5,5,4.5
+trial2_1200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,44,0.4046671986579895,0.08091428875923157,1,5,5,5,5,5
+base,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,0.3603086471557617,0.04344111680984497,1,4,5,4,5,4.5
+original_1200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,0.3734714090824127,0.06595498323440552,1,3,5,4,5,4.25
+trial2_200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,0.36067941784858704,0.03280860185623169,1,4,5,5,5,4.75
+trial2_1200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,123,0.3676148056983948,0.04275792837142944,1,3,4,4,4,3.75
+base,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,0.3824521601200104,0.04787850379943848,1,3,4,4,3,3.5
+original_1200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,0.3831944167613983,0.04315301775932312,1,3,5,4,3,3.75
+trial2_200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,0.37824565172195435,0.04610717296600342,1,3,5,4,5,4.25
+trial2_1200,5,A pair of round gold-tone stud earrings with pink lotus motifs and green borders.,789,0.36897343397140503,0.02293074131011963,1,3,5,4,4,4
+base,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,0.3785499632358551,0.049088239669799805,1,5,5,4,5,4.75
+original_1200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,0.3757913410663605,0.04654216766357422,1,5,4,4,4,4.25
+trial2_200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,0.37453436851501465,0.038890451192855835,1,5,4,4,5,4.5
+trial2_1200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,44,0.37053805589675903,0.04178166389465332,1,5,5,4,5,4.75
+base,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,0.3599337637424469,0.038097530603408813,1,3,4,4,4,3.75
+original_1200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,0.354400098323822,0.03926911950111389,1,4,5,4,5,4.5
+trial2_200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,0.35975775122642517,0.028955936431884766,1,3,5,4,4,4
+trial2_1200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,123,0.35645297169685364,0.03520360589027405,1,4,5,5,5,4.75
+base,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,0.3684596121311188,0.04153802990913391,1,5,5,4,5,4.75
+original_1200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,0.35944855213165283,0.03146675229072571,1,5,5,4,5,4.75
+trial2_200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,0.3619363307952881,0.03848060965538025,1,5,5,5,5,5
+trial2_1200,6,A pair of gold-tone drop earrings with white pearl-like teardrop beads.,789,0.36417460441589355,0.031906455755233765,1,5,5,5,5,5
+base,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,0.3366500735282898,-0.0161573588848114,0,1,5,3,5,3.5
+original_1200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,0.36938712000846863,0.052320629358291626,1,3,4,3,4,3.5
+trial2_200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,0.3447989821434021,-0.004436761140823364,0,2,4,3,3,3
+trial2_1200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,44,0.3682173788547516,0.045603543519973755,1,3,5,3,5,4
+base,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,0.38007208704948425,0.08241584897041321,1,4,5,4,5,4.5
+original_1200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,0.3489294648170471,0.01472705602645874,1,3,4,3,3,3.25
+trial2_200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,0.38183435797691345,0.054294049739837646,1,3,3,4,2,3
+trial2_1200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,123,0.32848426699638367,-0.05523928999900818,0,3,5,4,4,4
+base,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,0.3697848320007324,0.0634717047214508,1,4,5,4,4,4.25
+original_1200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,0.3758355975151062,0.054500043392181396,1,4,5,4,5,4.5
+trial2_200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,0.3871176540851593,0.06130048632621765,1,4,5,4,5,4.5
+trial2_1200,7,A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.,789,0.39129117131233215,0.0677277147769928,1,4,5,4,5,4.5
+base,8,A pair of gold-tone floral chandelier earrings with layered chains.,44,0.34334173798561096,-0.018376827239990234,0,4,4,5,4,4.25
+original_1200,8,A pair of gold-tone floral chandelier earrings with layered chains.,44,0.35428565740585327,-0.01409602165222168,0,4,5,5,5,4.75
+trial2_200,8,A pair of gold-tone floral chandelier earrings with layered chains.,44,0.3286181390285492,-0.03307357430458069,0,4,4,5,4,4.25
+trial2_1200,8,A pair of gold-tone floral chandelier earrings with layered chains.,44,0.3287847936153412,-0.030560314655303955,0,4,5,5,5,4.75
+base,8,A pair of gold-tone floral chandelier earrings with layered chains.,123,0.36333566904067993,0.01119464635848999,1,4,4,5,3,4
+original_1200,8,A pair of gold-tone floral chandelier earrings with layered chains.,123,0.32635921239852905,-0.03435778617858887,0,5,5,5,5,5
+trial2_200,8,A pair of gold-tone floral chandelier earrings with layered chains.,123,0.3236348330974579,-0.04586407542228699,0,4,4,5,3,4
+trial2_1200,8,A pair of gold-tone floral chandelier earrings with layered chains.,123,0.3100074529647827,-0.05775946378707886,0,5,5,5,4,4.75
+base,8,A pair of gold-tone floral chandelier earrings with layered chains.,789,0.33186277747154236,-0.013333648443222046,0,4,5,5,4,4.5
+original_1200,8,A pair of gold-tone floral chandelier earrings with layered chains.,789,0.3523584306240082,0.0038067102432250977,1,5,4,5,4,4.5
+trial2_200,8,A pair of gold-tone floral chandelier earrings with layered chains.,789,0.32766082882881165,-0.028426706790924072,0,4,5,4,5,4.5
+trial2_1200,8,A pair of gold-tone floral chandelier earrings with layered chains.,789,0.3423362672328949,-0.007579207420349121,0,4,5,4,4,4.25
+base,9,A pair of minimalist gold-tone earrings with open triangular frames.,44,0.3884679079055786,0.05743318796157837,1,3,5,3,5,4
+original_1200,9,A pair of minimalist gold-tone earrings with open triangular frames.,44,0.37294498085975647,0.06046181917190552,1,5,5,4,5,4.75
+trial2_200,9,A pair of minimalist gold-tone earrings with open triangular frames.,44,0.3939606249332428,0.05784675478935242,1,3,5,3,5,4
+trial2_1200,9,A pair of minimalist gold-tone earrings with open triangular frames.,44,0.3691179156303406,0.057369381189346313,1,5,4,3,4,4
+base,9,A pair of minimalist gold-tone earrings with open triangular frames.,123,0.39963725209236145,0.0733623206615448,1,2,2,3,2,2.25
+original_1200,9,A pair of minimalist gold-tone earrings with open triangular frames.,123,0.39309051632881165,0.08995285630226135,1,5,4,3,4,4
+trial2_200,9,A pair of minimalist gold-tone earrings with open triangular frames.,123,0.3524553179740906,0.047951459884643555,1,2,2,3,2,2.25
+trial2_1200,9,A pair of minimalist gold-tone earrings with open triangular frames.,123,0.3833504319190979,0.08463796973228455,1,5,4,4,4,4.25
+base,9,A pair of minimalist gold-tone earrings with open triangular frames.,789,0.34398627281188965,0.05409735441207886,1,3,3,3,2,2.75
+original_1200,9,A pair of minimalist gold-tone earrings with open triangular frames.,789,0.39992839097976685,0.05996042490005493,1,3,5,4,5,4.25
+trial2_200,9,A pair of minimalist gold-tone earrings with open triangular frames.,789,0.38787469267845154,0.0606057345867157,1,4,5,4,5,4.5
+trial2_1200,9,A pair of minimalist gold-tone earrings with open triangular frames.,789,0.3945139944553375,0.06479638814926147,1,4,5,3,5,4.25
+base,10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,0.34159693121910095,0.035182684659957886,1,3,5,3,4,3.75
+original_1200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,0.35784459114074707,0.009162276983261108,1,4,5,4,4,4.25
+trial2_200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,0.3354934751987457,-0.00816565752029419,0,2,5,3,4,3.5
+trial2_1200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,44,0.3579518496990204,0.018445491790771484,1,4,5,4,4,4.25
+base,10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,0.3643818795681,0.03896462917327881,1,3,5,4,4,4
+original_1200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,0.3740309178829193,0.0679902732372284,1,5,5,4,5,4.75
+trial2_200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,0.36827418208122253,0.0566554069519043,1,4,5,4,4,4.25
+trial2_1200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,123,0.3774396479129791,0.0683402419090271,1,5,5,4,5,4.75
+base,10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,0.3469197452068329,-0.009446561336517334,0,1,5,4,4,3.5
+original_1200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,0.32952070236206055,0.0051493048667907715,1,1,5,4,4,3.5
+trial2_200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,0.35184282064437866,0.005196899175643921,1,1,5,4,4,3.5
+trial2_1200,10,A pair of gold-tone crescent earrings with fine scalloped edges.,789,0.32858943939208984,0.003931552171707153,1,1,5,4,4,3.5
