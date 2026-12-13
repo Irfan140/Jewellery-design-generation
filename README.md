@@ -5,7 +5,7 @@ This final-year project adapts Stable Diffusion 1.5 to generate earring designs 
 | Directory | Purpose |
 | --- | --- |
 | [training](training/README.md) | Training, tuning, evaluation scripts, tests and Kaggle notebooks |
-| `application/frontend/` | Reserved for React, TypeScript, Vite and Tailwind CSS |
+| `application/frontend/` | [JDG design studio](application/frontend/README.md) built with React, TypeScript, Vite and Tailwind CSS |
 | `application/backend/` | [Bun and Express API](application/backend/README.md) with Better Auth and PostgreSQL via Prisma |
 | [application/inference](application/inference/README.md) | FastAPI mock and live inference, with Modal deployment configuration |
 | `data/` | Local datasets, adapters and evaluation archives, excluded from Git |
@@ -27,4 +27,4 @@ The data check expects `data/ringfir_captioned/metadata.jsonl` and its images at
 
 Use the original 1,200-step adapter at strength 0.8 with SD 1.5, guidance 7 and 25 inference steps. Its local path is `data/original_1200/pytorch_lora_weights.safetensors`. The [final comparison](training/evaluation/finalists/README.md) documents the selection. The [studio notebook](training/kaggle/kaggle_final_studio.ipynb) runs on Kaggle with both finalist adapters attached.
 
-The frontend directory is a placeholder. Edit the live research code under `training/`. The copy under `report/code/` preserves the source referenced by the report.
+Edit the live research code under `training/`. The copy under `report/code/` preserves the source referenced by the report.

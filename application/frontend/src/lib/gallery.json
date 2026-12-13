@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Pearl cascade",
+    "src": "/design17.png",
+    "prompt": "A pair of gold-tone drop earrings with white pearl-like teardrop beads.",
+    "seed": 789
+  },
+  {
+    "name": "Peacock plume",
+    "src": "/design6.png",
+    "prompt": "A pair of gold-tone peacock earrings with blue and green feather patterns.",
+    "seed": 44
+  },
+  {
+    "name": "Golden jhumka",
+    "src": "/design4.png",
+    "prompt": "A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.",
+    "seed": 123
+  },
+  {
+    "name": "Butterfly filigree",
+    "src": "/design10.png",
+    "prompt": "A pair of gold-tone butterfly stud earrings with open wings and clear stones.",
+    "seed": 123
+  },
+  {
+    "name": "Ruby bloom",
+    "src": "/design13.png",
+    "prompt": "A pair of round gold-tone stud earrings with pink lotus motifs and green borders.",
+    "seed": 123
+  },
+  {
+    "name": "Angular hoops",
+    "src": "/design25.png",
+    "prompt": "A pair of minimalist gold-tone earrings with open triangular frames.",
+    "seed": 123
+  },
+  {
+    "name": "Chandelier",
+    "src": "/design22.png",
+    "prompt": "A pair of gold-tone floral chandelier earrings with layered chains.",
+    "seed": 123
+  },
+  {
+    "name": "Open hearts",
+    "src": "/design18.png",
+    "prompt": "A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.",
+    "seed": 44
+  },
+  {
+    "name": "Fine hoops",
+    "src": "/design1.png",
+    "prompt": "A pair of gold-tone hoop earrings with tiny black beads along the lower edge.",
+    "seed": 123
+  },
+  {
+    "name": "Crescent moon",
+    "src": "/design28.png",
+    "prompt": "A pair of gold-tone crescent earrings with fine scalloped edges.",
+    "seed": 123
+  },
+  {
+    "name": "Lotus drops",
+    "src": "/design14.png",
+    "prompt": "A pair of round gold-tone stud earrings with pink lotus motifs and green borders.",
+    "seed": 789
+  },
+  {
+    "name": "Crystal wings",
+    "src": "/design11.png",
+    "prompt": "A pair of gold-tone butterfly stud earrings with open wings and clear stones.",
+    "seed": 789
+  }
+]
