@@ -1,0 +1,14 @@
+\section{Trial 2 checkpoint selection}
+
+\begin{figure}[!ht]\centering\includegraphics[width=0.7\linewidth]{figures/loss.png}\caption{Recorded Trial 2 training loss and fixed-subset validation loss. The upper trace varies with the batch, sampled timestep and injected noise.}\end{figure}
+
+\begin{table}[!ht]\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lrrrrr}\toprule
+Step & Cosine & Margin & Top-1 & Validation & Score\\\midrule
+200 & 0.37522 & 0.06162 & 11/12 & 0.07224 & 0.05439\\
+400 & 0.37486 & 0.05600 & 11/12 & 0.07143 & 0.04886\\
+600 & 0.37167 & 0.04731 & 11/12 & 0.07086 & 0.04022\\
+800 & 0.36922 & 0.04992 & 11/12 & 0.07032 & 0.04289\\
+1000 & 0.36910 & 0.05096 & 11/12 & 0.06969 & 0.04399\\
+1200 & 0.36595 & 0.04466 & 11/12 & 0.06918 & 0.03774\\\bottomrule\end{tabular}\caption{The extended Trial 2 run produced six checkpoint evaluations.}\end{table}
+
+The selection rule peaked at 200 steps. The smallest validation error occurred at 1,200. The selected directory therefore holds the early adapter, while best and final contain the same later weights. The project compared both exports to avoid discarding the longer run solely on the basis of a six-prompt score.

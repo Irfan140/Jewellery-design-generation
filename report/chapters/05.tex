@@ -1,0 +1,21 @@
+\section{Preprocessing and data split}
+
+The original folders contain 2,605 PNG files. Comparing compressed files alone can confuse transparency and encoding differences with changes to a design. The audit rendered each image against white, hashed its RGB pixels and compared the two sets. The 2,579 distinct original renderings match the cleaned set, including each retained filename. The difference of 26 is the number of excess copies under this test.
+
+\begin{table}[!ht]\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lrr}\toprule
+Stage & Count & Interpretation\\\midrule
+Original PNGs & 2605 & Before duplicate removal\\
+Cleaned pairs & 2579 & One row per retained image\\
+Training & 2450 & Optimizer input\\
+Validation & 129 & Reserved by the split\\
+Loss subset & 24 & Fixed validation examples\\\bottomrule\end{tabular}\caption{Image counts. The loss subset is part of the validation split.}\end{table}
+
+\subsection{Manifest and loader}
+
+Each line of metadata.jsonl contains file\_name and text. The loader resolves paths inside the data root, rejects repeated paths, absent files and blank captions, and optionally decodes images to check that they are square. All audited PNGs are 512 by 512 pixels. The loader converts to RGB, resizes with Lanczos and scales each channel from [0,255] to [-1,1].
+
+A seeded shuffle with seed 42 reserves the first round(0.05 x 2579) rows. Each training pass uses a seeded permutation. The validation routine fixes the random generator and evaluates the first 24 validation rows so that noise variation is controlled across checkpoints.
+
+\subsection{Limits of the split}
+
+Replaying the split showed that 53 of 129 validation rows have caption text also present in training, including 11 of the 24 loss examples. Different images may share accurate captions. A future split should group near-duplicate designs and report results for previously unseen motifs separately.

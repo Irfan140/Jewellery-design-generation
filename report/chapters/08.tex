@@ -1,0 +1,19 @@
+\section{Experiment chronology}
+
+\subsection{Pipeline check}
+
+The first run used smoke mode. Two optimizer updates produced training losses of approximately 0.214 and 0.061 and a validation value near 0.0748. These readings come from the recorded notebook output. A line joining two sampled losses is insufficient evidence of learning. The test checked data loading, checkpoint export and image generation.
+
+\subsection{Baseline and longer run}
+
+The initial full run used 1,200 updates without tuning. A separate training configuration used 2,400. With four images per update, these budgets correspond to 4,800 and 9,600 image presentations, or roughly 1.96 and 3.92 passes through 2,450 training rows. Earlier discussion sometimes called these epochs. They are optimizer steps.
+
+The notebook screenshots show baseline validation loss near 0.0692 at step 1,200 and about 0.0647 at step 2,400. These approximate readings are separate from the exact Trial 2 log. The longer run continued to reduce the denoising error while some generated hoops lost their openings and some jhumkas reached the image boundary.
+
+\subsection{Operational problems and fixes}
+
+An empty dataset search returned Found [] when the training input was missing. Attaching FYP-Dataset exposed metadata.jsonl and images. The adapter datasets are used for evaluation. They cannot replace the image-caption dataset during training.
+
+One evaluation stopped after rendering the base images. The installed LoRA loader returned a state dictionary and network scaling metadata. Treating the tuple as a list of string keys caused the startswith error. The corrected loader unpacks the return value and checks U-Net keys before loading.
+
+A verbose safety-checker type warning appeared during component loading. The current loader retains the pipeline safety checker and supplies the text encoder explicitly. An unrelated CUDA warning in an optional backend was investigated separately from PyTorch GPU detection. After recovery of the original 1,200-step adapter, both training budgets could be compared under the same settings.

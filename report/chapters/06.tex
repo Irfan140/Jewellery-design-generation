@@ -1,0 +1,21 @@
+\section{Model and training objective}
+
+\subsection{Forward corruption}
+
+For a catalogue image x, the frozen VAE samples a latent z from its posterior and applies the model scaling factor. The scheduler samples a timestep t. With Gaussian noise e and cumulative signal retention a, the noisy latent is
+
+\[z_t=\sqrt{\bar{\alpha}_t}\,z+\sqrt{1-\bar{\alpha}_t}\,\epsilon,\qquad \epsilon\sim\mathcal{N}(0,I).\]
+
+The tokenizer pads and truncates captions to its maximum length. The frozen text encoder produces conditioning c. For noise prediction, the adapter parameters phi minimize the mean squared difference between the sampled noise and the U-Net prediction.
+
+\[\mathcal L(\phi)=\mathbb E_{z,c,t,\epsilon}\left[\|\epsilon-\epsilon_{\theta,\phi}(z_t,t,c)\|_2^2\right].\]
+
+The implementation averages squared errors across tensor elements. It also handles velocity targets when requested by the scheduler. Training samples one timestep per image. The 25 iterative inference steps belong to generation.
+
+\subsection{Low-rank update}
+
+\[W_{\mathrm{eff}}=W_0+s\frac{\alpha}{r}BA,\quad A\in\mathbb R^{r\times d_{in}},\quad B\in\mathbb R^{d_{out}\times r}.\]
+
+The rank r limits the dimension of the update. Alpha sets its training scale. At inference the strength s controls how much of the learned change is applied. The baseline uses rank 8 and alpha 8. Trial 2 uses rank 4 and alpha 8. The exporter folds alpha divided by rank into B so that the intended scale survives a portable Diffusers export.
+
+The target projections are to\_q, to\_k, to\_v and to\_out.0. Base weights, VAE and text encoder are frozen. The VAE and trainable parameters use floating-point 32 precision, with mixed precision for the U-Net and gradient checkpointing to conserve GPU memory.

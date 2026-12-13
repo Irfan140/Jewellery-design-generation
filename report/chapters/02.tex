@@ -1,0 +1,19 @@
+\section{Introduction}
+
+\subsection{Design problem}
+
+A designer exploring a motif may want to change the outline, fastening, accent colour or bead arrangement independently. A useful concept generator should produce recognizably related pairs while preserving the attributes that distinguish one brief from another. Symmetry alone can be misleading. Two matching red drops still fail a request for hoops with alternating red and white beads.
+
+\subsection{Research questions}
+
+RQ1. How can catalogue images and imperfect generated descriptions be converted into a traceable training set? The first stage examines duplicate images, repeated language and visually unsupported details.
+
+RQ2. How do training duration and adapter strength affect the generated designs? The study compares two training budgets against an unadapted model, using the same descriptions and seeds within each comparison.
+
+RQ3. Does a configuration selected by a short hyperparameter search also produce the preferred checkpoint after extended training? The experiment separates validation loss, retrieval margin and visual ratings so that disagreements remain visible.
+
+\subsection{Scope and contribution}
+
+The broader project concerns jewellery. The evidence here covers gold-tone earring pairs, including studs, hoops, drops, chandelier designs and jhumkas. No ring, necklace or bracelet benchmark was conducted. The deliverables are the curated manifest, a modular training pipeline, controlled comparisons and a notebook for exploring designs.
+
+This preliminary report ends at model selection and interactive inference. A web application, user accounts and deployment remain future work. The code appendix identifies the implemented modules and the evidence behind each numerical result.

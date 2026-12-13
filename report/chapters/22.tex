@@ -1,0 +1,7 @@
+\section{Appendix B. Model and loss code}
+
+These excerpts are loaded from the included Python files. The first freezes the pretrained modules and inserts trainable attention adapters. The second samples latents and noise before predicting the training target.
+
+\texttt{src/models/sd15.py}\lstinputlisting[firstline=20,lastline=39]{code/src/models/sd15.py}
+
+\texttt{src/training/loss.py}\lstinputlisting[firstline=8,lastline=25]{code/src/training/loss.py}

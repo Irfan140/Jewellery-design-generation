@@ -1,0 +1,8 @@
+{
+  "rank": 4,
+  "alpha": 8,
+  "gradient_accumulation": 4,
+  "learning_rate": 7.892858318099467e-05,
+  "trial": 2,
+  "screening_step": 200
+}

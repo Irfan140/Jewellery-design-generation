@@ -1,0 +1,21 @@
+\section{Appendix A. Implementation map}
+
+\subsection{Training and evaluation entry points}
+
+The code directory contains a source snapshot. The training notebook embeds its own source archive. Editing a module on disk does not automatically change an already uploaded notebook. Rebuild or replace the snapshot and record the new version before running a modified experiment.
+
+train.py and configs/  Read model, data and trainer settings. The baseline uses seed 42. Override RINGFIR\_ROOT to point at the cleaned image directory.
+
+src/data/  dataset.py validates the manifest. dataloader.py handles permutation and resumption at a microbatch boundary.
+
+src/models/ and src/training/  sd15.py prepares and exports LoRA. loss.py, trainer.py and checkpoint.py implement optimization and state recovery.
+
+src/tracking/  mlflow\_utils.py manages local or remote tracking. The report archive contains no Kaggle secret values.
+
+tune.py and src/tuning/  objective.py manages Optuna. selection.py ranks checkpoints using generated images and denoising loss.
+
+evaluate.py and src/evaluation/  samples.py renders the same prompts with and without LoRA. metrics.py handles validation and plots.py draws training curves.
+
+kaggle/  Training, 1200 and 2400 evaluations, metrics, extended Trial 2, comparison and final studio notebooks preserve the execution sequence.
+
+evaluation/ and tests/  The analysis scripts compute and join results. Tests cover data, model settings, evaluation, tuning and notebook snapshots. The original datasets, model binaries and raw generation archives are external inputs.

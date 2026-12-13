@@ -1,0 +1,11 @@
+\section{Anatomy of a prompt failure}
+
+\begin{figure}[!ht]\centering\includegraphics[width=1\linewidth]{figures/hearts.png}\caption{A single dangling green heart on each hoop. Original 1200 above and Trial 2 below. Seeds 137, 519 and 902 run left to right.}\end{figure}
+
+Seed 137 produces repeated hearts but loses the large hoop outline. Seed 519 comes closest to the request. Both images show elongated loops and green hearts near their lower edges. Seed 902 preserves circular elements but places an incomplete patch of green on only one side.
+
+\subsection{Why multiple seeds matter}
+
+Selecting only the middle column would conceal a practical failure. The model can reproduce a motif while losing the product type, or preserve the product type while omitting an accent. A designer needs several candidates and an easy way to reproduce a promising seed.
+
+The pairing controls the initial random state for each model. It does not force identical geometry after denoising. The examples are illustrative cases drawn from the full scored set.

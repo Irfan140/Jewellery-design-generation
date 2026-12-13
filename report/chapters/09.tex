@@ -1,0 +1,19 @@
+\section{Evaluation protocol}
+
+\subsection{Matched generations}
+
+The first benchmark used ten descriptions and seeds 44, 123 and 789. Each combination was generated with SD 1.5 and four strengths for each of two training budgets. The shared base images in both archives were identical. Counting each once gives 30 x 9 = 270 distinct outputs. Generation used 512-pixel squares, 25 inference steps and classifier-free guidance 7.
+
+The descriptions covered black-beaded hoops, temple jhumkas, peacocks, butterflies, lotus studs, white teardrop beads, lattice hearts, floral chandeliers, triangles and crescents. The tuning set used six separate descriptions and two seeds. The final test used 20 fresh descriptions. Their difficulty and number of candidate labels differ.
+
+\subsection{Retrieval and structural measures}
+
+For normalized CLIP ViT-B/32 image and text embeddings, let C(i,j) be their dot product. A correct top-1 result ranks the assigned prompt above the alternatives. The margin measures the gap between that score and the strongest competing caption.
+
+\[m_i=C(i,y_i)-\max_{j\ne y_i}C(i,j).\]
+
+A high cosine can coexist with a low margin if several prompts fit the image. The structural comparison uses disjoint 8 by 8 grayscale blocks in an SSIM variant [6]. Similarity to the base measures compositional change. Seed distance averages one minus structural similarity across seeds for the same prompt and setting. A larger change can also reflect artifacts.
+
+\subsection{Anonymous visual review}
+
+An AI assistant scored shuffled thumbnails from one to five on prompt match, pair symmetry, visible detail and plausible geometry. One indicates clear failure, three a partial result and five a convincing result. The four scores have equal weight. Geometry includes visible joins and complete outlines. Ratings describe appearances only. No human panel, customer survey or physical inspection took place.

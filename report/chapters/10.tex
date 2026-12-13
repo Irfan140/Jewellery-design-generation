@@ -1,0 +1,21 @@
+\section{Training duration and strength}
+
+\begin{table}[!ht]\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lrrrrrrr}\toprule
+Steps & Scale & Visual & Top-1 & Cosine & Margin & Seed dist. & SSIM\\\midrule
+0 & 0 & 3.900 & 25/30 & 0.370 & 0.045 & 0.527 & 1.000\\
+1200 & 0.5 & 4.092 & 23/30 & 0.371 & 0.037 & 0.523 & 0.727\\
+1200 & 0.7 & 4.242 & 25/30 & 0.368 & 0.037 & 0.532 & 0.690\\
+1200 & 0.8 & 4.208 & 28/30 & 0.369 & 0.040 & 0.527 & 0.672\\
+1200 & 1.0 & 4.242 & 27/30 & 0.366 & 0.038 & 0.526 & 0.648\\
+2400 & 0.5 & 3.958 & 26/30 & 0.368 & 0.037 & 0.516 & 0.713\\
+2400 & 0.7 & 4.108 & 25/30 & 0.366 & 0.036 & 0.515 & 0.673\\
+2400 & 0.8 & 4.150 & 26/30 & 0.368 & 0.039 & 0.507 & 0.662\\
+2400 & 1.0 & 4.025 & 25/30 & 0.361 & 0.036 & 0.484 & 0.637\\\bottomrule\end{tabular}\caption{Initial ten-prompt sweep. Step zero denotes unadapted SD 1.5.}\end{table}
+
+Visual review initially favoured 0.7 and 1.0 on the original 1,200-step adapter. Both averaged 4.242. The 0.7 setting had a small prompt-match advantage, while 1.0 gave stronger symmetry. The later CLIP analysis identified 0.8 as a practical compromise with 28 correct assignments and a visual mean of 4.208.
+
+\begin{figure}[!ht]\centering\includegraphics[width=1\linewidth]{figures/strength.png}\caption{Butterfly prompt at seed 123. From left, base, then 1,200 steps at strengths 0.5, 0.7, 0.8 and 1.0.}\end{figure}
+
+At lower strengths the second butterfly appears much smaller. Increasing strength improves the relative size of the pair in this example. The clear stone detail remains uncertain. A single example can explain the metric trade-off but cannot establish an optimum.
+
+The unadapted model had a larger mean retrieval margin than the selected baseline. The highest mean cosine came from strength 0.5 at 1,200 steps, which retrieved just 23 prompts correctly. These results limit any claim that fine-tuning universally improved semantic alignment.

@@ -1,0 +1,24 @@
+\section{Training system and recovery}
+
+\subsection{Kaggle workflow}
+
+The training notebook unpacks an embedded source snapshot, installs dependencies, checks GPU visibility and locates the dataset. A session showing two Tesla T4 devices established availability. The code uses a single CUDA device and does not implement distributed training. Training and inference were executed on Kaggle.
+
+\begin{table}[!ht]\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lr}\toprule
+Setting & Baseline\\\midrule
+Optimizer & AdamW\\
+Learning rate & 0.0001\\
+Batch and accumulation & 1 image x 4 microbatches\\
+Gradient norm limit & 1.0\\
+Checkpoint interval & 100 updates\\
+Validation interval & 200 updates and last step\\
+Resolution & 512 x 512\\
+Seed & 42\\\bottomrule\end{tabular}\caption{Baseline configuration from the project YAML files.}\end{table}
+
+The trainer divides the loss by the accumulation count, backpropagates each microbatch, unscales and clips gradients, then updates the adapter. A failed mixed-precision update can retry the same examples. A non-finite loss stops training.
+
+\subsection{Tracking and recovery}
+
+MLflow records run parameters, losses and artifacts locally or through a DagsHub tracking URI supplied by Kaggle Secrets. Each resumed session opens another tracking run. Credentials are excluded from the report. Local outputs remain important when remote logging fails.
+
+The latest.pt file stores trainable parameters, optimizer and scaler state, step, history, best loss, random states and a compatibility signature. A temporary file is replaced atomically. The loader calculates the resumed data offset from the number of consumed microbatches. A portable safetensors adapter is sufficient for inference with the base model, but cannot restore an optimizer.

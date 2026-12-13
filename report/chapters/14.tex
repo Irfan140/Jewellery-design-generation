@@ -1,0 +1,18 @@
+\section{Comparing the tuned adapters}
+
+\begin{table}[!ht]\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lrrrrrr}\toprule
+Model & Correct & Match & Pair & Detail & Geometry & Overall\\\midrule
+Base & 25/30 & 3.433 & 4.167 & 4.133 & 3.867 & 3.900\\
+Original 1200 & 28/30 & 3.867 & 4.500 & 4.200 & 4.200 & 4.192\\
+Trial 2 / 200 & 24/30 & 3.433 & 4.333 & 4.233 & 4.100 & 4.025\\
+Trial 2 / 1200 & 25/30 & 4.000 & 4.633 & 4.267 & 4.433 & 4.333\\\bottomrule\end{tabular}\caption{Second review on ten descriptions. All adapted settings use strength 0.8.}\end{table}
+
+The second comparison reused 60 reference images for the base and original adapter. It added 60 renders for Trial 2. All 120 were assessed again in shuffled order. The original adapter received 4.192 here and 4.208 in the earlier sweep. The difference illustrates the variability of a subjective review even when images stay fixed.
+
+The tuned 1,200-step adapter had the strongest visual mean, especially on hoops and pearl-like drops. The original adapter retrieved 28 descriptions correctly, three more than the tuned 1,200-step adapter. The early Trial 2 export, despite winning the tuning objective, retrieved 24 correctly and averaged 4.025 visually.
+
+\subsection{Why run another comparison?}
+
+The first ten prompts had already influenced the choice of strength. Reusing them for the final decision could favour settings selected to suit those examples. The two 1,200-step adapters therefore advanced to a paired comparison with new descriptions and seeds.
+
+The final notebook randomized the A and B positions and assigned each adapter to the left side 30 times. A reviewer saw each prompt and its paired thumbnails before consulting key.json or the CLIP scores. The review used 180-pixel thumbnails. Small surface features may be difficult to resolve at this scale.

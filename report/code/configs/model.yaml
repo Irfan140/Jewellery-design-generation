@@ -1,0 +1,4 @@
+base: stable-diffusion-v1-5/stable-diffusion-v1-5
+rank: 8
+targets: [to_q, to_k, to_v, to_out.0]
+gradient_checkpointing: true

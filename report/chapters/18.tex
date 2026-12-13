@@ -1,0 +1,17 @@
+\section{Prototype and deployment plan}
+
+\subsection{Selected inference artifact}
+
+The Kaggle dataset ringfir-lora-1200 holds the original pytorch\_lora\_weights.safetensors file. The adapter requires stable-diffusion-v1-5/stable-diffusion-v1-5. The full SHA-256 digest in evidence/final-settings.json identifies the selected file independently of its name. The recommended 0.8 is an inference multiplier. It is separate from the learned weights and the training learning rate.
+
+\subsection{Using the notebook}
+
+Import kaggle\_final\_studio.ipynb, enable a GPU and Internet, and attach ringfir-lora-1200 and the extracted trial2-compare-input dataset. Both are required because the studio offers a model switch. BENCHMARK defaults to False. The notebook checks the adapter hashes, loads the pipeline and exposes controls for prompt, model, seed and strength.
+
+A design request saves an image and a JSON record of its settings in the studio folder. To repeat the evaluation, set BENCHMARK to True. The notebook writes paired images, a randomized key, settings and score tables to a ZIP. The A/B assignments change on a new run. Preserve the matching key and collect fresh blind ratings before joining scores.
+
+\subsection{Proposed web application}
+
+A possible next implementation uses a React interface and a FastAPI inference service. A queue would separate incoming design requests from GPU execution. PostgreSQL could store user-approved history, while image files would reside in access-controlled storage. GPU hosting, retention and authentication remain design decisions.
+
+The first acceptance test should recreate a saved design from its prompt, adapter digest, seed and settings on a fixed environment. Other tests should cover concurrent requests, invalid input, failed jobs, download access and deletion. No deployment latency or operating cost has yet been measured.

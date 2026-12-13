@@ -1,0 +1,38 @@
+{
+  "prompts": [
+    "A pair of gold-tone hoop earrings with a single dangling green heart on each hoop.",
+    "A pair of gold-tone wide oval hoops with diagonal ridges and smooth rims.",
+    "A pair of gold-tone small hoop earrings with a row of alternating red and white beads.",
+    "A pair of gold-tone jhumka earrings with diamond-shaped tops and white bead fringes.",
+    "A pair of gold-tone double-tier jhumka earrings with stacked engraved bell domes.",
+    "A pair of gold-tone jhumka earrings with sunburst tops and black bead fringes.",
+    "A pair of gold-tone starfish stud earrings with textured arms.",
+    "A pair of gold-tone hexagonal stud earrings with a single purple center stone.",
+    "A pair of gold-tone bow stud earrings with a clear stone at each knot.",
+    "A pair of gold-tone spiral stud earrings with a raised smooth coil.",
+    "A pair of gold-tone drop earrings with long narrow bars and black spherical beads.",
+    "A pair of gold-tone drop earrings with linked open circles increasing in size.",
+    "A pair of gold-tone drop earrings with a blue oval stone beneath a small white flower.",
+    "A pair of gold-tone fan earrings with radiating ribs and a curved red border.",
+    "A pair of gold-tone chandelier earrings with a green oval top and three pearl-like drops.",
+    "A pair of gold-tone chandelier earrings with a horizontal bar and graduated chain fringe.",
+    "A pair of gold-tone open kite-shaped earrings with a suspended round red bead.",
+    "A pair of gold-tone dragonfly earrings with elongated bodies and openwork wings.",
+    "A pair of gold-tone earrings shaped like overlapping leaves with alternating polished and ridged surfaces.",
+    "A pair of gold-tone crescent moon earrings with a small hanging star inside each curve."
+  ],
+  "seeds": [
+    137,
+    519,
+    902
+  ],
+  "strength": 0.8,
+  "steps": 25,
+  "guidance": 7.0,
+  "resolution": 512,
+  "base": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+  "hashes": {
+    "original_1200": "345c0ff984c715c75d4abc5a2ff1cafbec218ec8437fb7c295fb51697cd6fef2",
+    "trial2_1200": "4723436c3254af98c2013c320ec443f6fc79fc3321ea3aadd60e7f1eaad01179"
+  }
+}

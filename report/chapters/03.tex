@@ -1,0 +1,17 @@
+\section{Research background}
+
+\subsection{From adversarial learning to latent diffusion}
+
+Goodfellow and colleagues trained a generator against a discriminator [1]. The earlier GAN repository informed the organization of this project [9]. No GAN was trained as a competing jewellery baseline. The empirical comparison starts with an existing text-conditioned diffusion checkpoint.
+
+Denoising diffusion learns to reverse a sequence of corruptions [2]. Latent diffusion reduces the spatial cost of that process by operating on an encoded representation [3]. In this project the variational autoencoder (VAE) supplies the image representation. A text encoder supplies token features, and the U-Net estimates the denoising target conditioned on the text and timestep. Stable Diffusion 1.5 supplies the pretrained components [8].
+
+\subsection{Adapting a small part of the network}
+
+Hu and colleagues proposed learning a low-rank change to an existing weight matrix [4]. Here the same principle is applied to U-Net attention projections. It permits several small adapters to share a single base model. The project did not measure the performance or memory cost of full fine-tuning.
+
+\subsection{Measuring what a caption controls}
+
+CLIP embeds text and images in a common space [5]. Prompt retrieval tests whether a picture is closer to its assigned description than to alternative descriptions. Structural similarity [6] provides a separate view of how much a composition changes. Neither measure tests the mechanical connection between an earring hook and a drop.
+
+Optuna supports a search over conditional hyperparameters [7]. A short search is useful here because each candidate requires both denoising updates and image generation. The target chosen for that search can favour a different checkpoint from a visual review.

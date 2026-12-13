@@ -1,0 +1,23 @@
+\section{Final model selection}
+
+The final archive contains 120 images. Each of 20 prompts was paired across models at seeds 137, 519 and 902. Both models used strength 0.8, guidance 7 and 25 inference steps. The decision rule prioritized the equally weighted visual average with top-1 retrieval as a tie-breaker.
+
+\begin{table}[!ht]\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lrr}\toprule
+Measure & Original 1200 & Trial 2 at 1200\\\midrule
+Prompt match & 3.0833 & 3.0000\\
+Pair symmetry & 4.5000 & 4.3833\\
+Visible detail & 4.2667 & 4.3500\\
+Plausibility & 4.1333 & 4.1000\\
+Overall & 3.9958 & 3.9583\\
+CLIP cosine & 0.3683 & 0.3656\\
+CLIP margin & 0.0209 & 0.0144\\
+Top-1 retrieval & 47/60 (78.3\%) & 44/60 (73.3\%)\\
+Visual wins & 17 & 15\\\bottomrule\end{tabular}\caption{Anonymous AI ratings and exported CLIP metrics. There were 28 visual ties.}\end{table}
+
+Original 1200 led by 0.0375 points out of five and three retrievals out of 60. Trial 2 led on detail. The visual difference is small compared with the scale, and repeated seeds share prompts. The evidence supports a working choice without establishing statistical superiority.
+
+The strongest visual dimension for Original 1200 was pair symmetry at 4.50. Prompt match was the weakest at 3.08. This suggests that additional effort should target colour, count and arrangement controls before increasing the number of training steps.
+
+\subsection{Decision}
+
+Use Original 1200 at 0.8 for the first application prototype. Retain the full Trial 2 adapter as an alternative. The final benchmark had 20 competing prompts and omitted the unadapted model. Its retrieval percentages cannot be directly compared with the earlier ten-prompt results.

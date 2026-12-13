@@ -1,0 +1,11 @@
+\section{Appendix C. Selection and export}
+
+The first excerpt computes CLIP retrieval and the tuning criterion. The second retains the learned update scale when saving a portable adapter.
+
+\texttt{src/tuning/selection.py}\lstinputlisting[firstline=13,lastline=26]{code/src/tuning/selection.py}
+
+\texttt{src/models/sd15.py}\lstinputlisting[firstline=42,lastline=58]{code/src/models/sd15.py}
+
+\subsection{Software versions}
+
+The source pins Diffusers 0.35.2, Transformers 4.57.3 and PEFT 0.17.1. Other requirements include PyTorch, Accelerate, Safetensors, Optuna, MLflow, Pillow and NumPy. The requirements file contains version ranges for several dependencies. It is not a complete lockfile for every historical session.

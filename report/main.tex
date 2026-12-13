@@ -1,0 +1,69 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,booktabs,listings,xcolor,titlesec,fancyhdr}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{153B40}
+\definecolor{gold}{HTML}{925816}
+\usepackage[colorlinks=true,urlcolor=gold,linkcolor=ink]{hyperref}
+\input{details}
+\hypersetup{pdftitle={\ProjectTitle}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\LARGE}{}{0pt}{}
+\titleformat{\subsection}{\sffamily\bfseries\color{gold}\large}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\titlespacing*{\subsection}{0pt}{7pt}{1pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}RINGFIR / JEWELLERY DESIGN}
+\fancyhead[R]{\small\sffamily PRELIMINARY REPORT}
+\fancyfoot[R]{\sffamily\thepage}
+\lstset{language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,keywordstyle=\color{ink}\bfseries,commentstyle=\color{gold},frame=single,rulecolor=\color{ink!25}}
+\emergencystretch=3em
+\begin{document}
+\begin{titlepage}
+\sffamily\color{ink}
+{\large\University\par}\Department\par
+\vspace{29mm}
+{\color{gold}\bfseries FINAL YEAR PROJECT \quad / \quad PRELIMINARY REPORT\par}
+\vspace{5mm}
+{\raggedright\fontsize{30}{35}\selectfont\bfseries\ProjectTitle\par}
+\vspace{5mm}
+{\large Fine-tuning and evaluating Stable Diffusion for earring design\par}
+\vspace{10mm}
+\includegraphics[width=\linewidth]{figures/source.png}
+{\small RingFIR training examples\par}
+\vfill
+{\Large\StudentName\par}
+\StudentID\quad / \quad\Degree\par
+Supervisor \quad\Supervisor\par
+\AcademicYear
+\end{titlepage}
+{\setlength{\parskip}{1pt}\tableofcontents}
+\clearpage\input{chapters/01.tex}
+\clearpage\input{chapters/02.tex}
+\clearpage\input{chapters/03.tex}
+\clearpage\input{chapters/04.tex}
+\clearpage\input{chapters/05.tex}
+\clearpage\input{chapters/06.tex}
+\clearpage\input{chapters/07.tex}
+\clearpage\input{chapters/08.tex}
+\clearpage\input{chapters/09.tex}
+\clearpage\input{chapters/10.tex}
+\clearpage\input{chapters/11.tex}
+\clearpage\input{chapters/12.tex}
+\clearpage\input{chapters/13.tex}
+\clearpage\input{chapters/14.tex}
+\clearpage\input{chapters/15.tex}
+\clearpage\input{chapters/16.tex}
+\clearpage\input{chapters/17.tex}
+\clearpage\input{chapters/18.tex}
+\clearpage\input{chapters/19.tex}
+\clearpage\input{chapters/20.tex}
+\clearpage\input{chapters/21.tex}
+\clearpage\input{chapters/22.tex}
+\clearpage\input{chapters/23.tex}
+\clearpage\input{chapters/24.tex}
+\clearpage\input{chapters/25.tex}
+\end{document}

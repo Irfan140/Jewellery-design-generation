@@ -1,0 +1,28 @@
+{
+  "prompts": [
+    "A pair of gold-tone hoop earrings with tiny black beads along the lower edge.",
+    "A pair of traditional gold-tone temple jhumka earrings with engraved domes and red bead fringes.",
+    "A pair of gold-tone peacock earrings with blue and green feather patterns.",
+    "A pair of gold-tone butterfly stud earrings with open wings and clear stones.",
+    "A pair of round gold-tone stud earrings with pink lotus motifs and green borders.",
+    "A pair of gold-tone drop earrings with white pearl-like teardrop beads.",
+    "A pair of gold-tone heart earrings with raised lattice panels and dangling teardrops.",
+    "A pair of gold-tone floral chandelier earrings with layered chains.",
+    "A pair of minimalist gold-tone earrings with open triangular frames.",
+    "A pair of gold-tone crescent earrings with fine scalloped edges."
+  ],
+  "seeds": [
+    44,
+    123,
+    789
+  ],
+  "strengths": [
+    0,
+    0.5,
+    0.7,
+    0.8,
+    1.0
+  ],
+  "steps": 25,
+  "guidance": 7.0
+}
