@@ -1,0 +1,121 @@
+case,side,model,clip_cosine,clip_margin,top1,prompt,prompt_match,symmetry,detail,plausibility,overall
+p01_137,A,trial2_1200,0.3352433145046234,0.04481342434883118,1,A pair of gold-tone hoop earrings with a single dangling green heart on each hoop.,3,4,4,5,4
+p01_137,B,original_1200,0.33968549966812134,0.06543746590614319,1,A pair of gold-tone hoop earrings with a single dangling green heart on each hoop.,4,5,4,5,4.5
+p01_519,A,trial2_1200,0.3924638032913208,0.05037543177604675,1,A pair of gold-tone hoop earrings with a single dangling green heart on each hoop.,5,5,5,5,5
+p01_519,B,original_1200,0.3912060558795929,0.05995497107505798,1,A pair of gold-tone hoop earrings with a single dangling green heart on each hoop.,5,5,4,5,4.75
+p01_902,A,original_1200,0.36939963698387146,0.027706503868103027,1,A pair of gold-tone hoop earrings with a single dangling green heart on each hoop.,2,2,4,3,2.75
+p01_902,B,trial2_1200,0.37867772579193115,0.03544694185256958,1,A pair of gold-tone hoop earrings with a single dangling green heart on each hoop.,2,2,3,3,2.5
+p02_137,A,trial2_1200,0.33423861861228943,-0.011545687913894653,0,A pair of gold-tone wide oval hoops with diagonal ridges and smooth rims.,3,4,5,5,4.25
+p02_137,B,original_1200,0.36155202984809875,0.017422199249267578,1,A pair of gold-tone wide oval hoops with diagonal ridges and smooth rims.,3,4,4,4,3.75
+p02_519,A,original_1200,0.3847361207008362,0.023384511470794678,1,A pair of gold-tone wide oval hoops with diagonal ridges and smooth rims.,4,5,4,4,4.25
+p02_519,B,trial2_1200,0.38379979133605957,0.010952651500701904,1,A pair of gold-tone wide oval hoops with diagonal ridges and smooth rims.,4,5,4,4,4.25
+p02_902,A,original_1200,0.360829621553421,-0.0004181861877441406,0,A pair of gold-tone wide oval hoops with diagonal ridges and smooth rims.,3,4,4,4,3.75
+p02_902,B,trial2_1200,0.36794352531433105,0.004198729991912842,1,A pair of gold-tone wide oval hoops with diagonal ridges and smooth rims.,3,4,4,4,3.75
+p03_137,A,trial2_1200,0.3063884675502777,-0.05483853816986084,0,A pair of gold-tone small hoop earrings with a row of alternating red and white beads.,3,4,5,5,4.25
+p03_137,B,original_1200,0.3140169680118561,-0.03643360733985901,0,A pair of gold-tone small hoop earrings with a row of alternating red and white beads.,4,4,5,4,4.25
+p03_519,A,trial2_1200,0.3354426324367523,-0.038027286529541016,0,A pair of gold-tone small hoop earrings with a row of alternating red and white beads.,3,4,4,4,3.75
+p03_519,B,original_1200,0.3366142511367798,-0.023544728755950928,0,A pair of gold-tone small hoop earrings with a row of alternating red and white beads.,3,5,5,4,4.25
+p03_902,A,original_1200,0.3670837879180908,-0.0023710429668426514,0,A pair of gold-tone small hoop earrings with a row of alternating red and white beads.,3,4,4,4,3.75
+p03_902,B,trial2_1200,0.33918434381484985,-0.022082030773162842,0,A pair of gold-tone small hoop earrings with a row of alternating red and white beads.,3,4,4,4,3.75
+p04_137,A,original_1200,0.3636896014213562,0.01408916711807251,1,A pair of gold-tone jhumka earrings with diamond-shaped tops and white bead fringes.,4,5,5,5,4.75
+p04_137,B,trial2_1200,0.38673847913742065,0.016082197427749634,1,A pair of gold-tone jhumka earrings with diamond-shaped tops and white bead fringes.,4,5,5,5,4.75
+p04_519,A,trial2_1200,0.3907405436038971,0.017048031091690063,1,A pair of gold-tone jhumka earrings with diamond-shaped tops and white bead fringes.,3,5,5,4,4.25
+p04_519,B,original_1200,0.3815170228481293,0.004644066095352173,1,A pair of gold-tone jhumka earrings with diamond-shaped tops and white bead fringes.,3,5,5,4,4.25
+p04_902,A,trial2_1200,0.37625300884246826,0.0009225308895111084,1,A pair of gold-tone jhumka earrings with diamond-shaped tops and white bead fringes.,3,4,5,4,4
+p04_902,B,original_1200,0.38601839542388916,-0.008395642042160034,0,A pair of gold-tone jhumka earrings with diamond-shaped tops and white bead fringes.,3,5,5,5,4.5
+p05_137,A,original_1200,0.3698677122592926,0.012205928564071655,1,A pair of gold-tone double-tier jhumka earrings with stacked engraved bell domes.,3,5,5,5,4.5
+p05_137,B,trial2_1200,0.3614533841609955,-0.0003381669521331787,0,A pair of gold-tone double-tier jhumka earrings with stacked engraved bell domes.,3,4,5,5,4.25
+p05_519,A,original_1200,0.38856425881385803,0.02022385597229004,1,A pair of gold-tone double-tier jhumka earrings with stacked engraved bell domes.,3,5,5,5,4.5
+p05_519,B,trial2_1200,0.3929809033870697,0.016569197177886963,1,A pair of gold-tone double-tier jhumka earrings with stacked engraved bell domes.,3,5,5,5,4.5
+p05_902,A,trial2_1200,0.3752862215042114,0.03185570240020752,1,A pair of gold-tone double-tier jhumka earrings with stacked engraved bell domes.,4,4,5,4,4.25
+p05_902,B,original_1200,0.3654516935348511,0.036411821842193604,1,A pair of gold-tone double-tier jhumka earrings with stacked engraved bell domes.,4,4,5,4,4.25
+p06_137,A,original_1200,0.3397001326084137,-0.01574459671974182,0,A pair of gold-tone jhumka earrings with sunburst tops and black bead fringes.,4,5,5,5,4.75
+p06_137,B,trial2_1200,0.37579959630966187,0.007415294647216797,1,A pair of gold-tone jhumka earrings with sunburst tops and black bead fringes.,5,5,5,5,5
+p06_519,A,trial2_1200,0.373067706823349,-0.024229377508163452,0,A pair of gold-tone jhumka earrings with sunburst tops and black bead fringes.,3,5,4,4,4
+p06_519,B,original_1200,0.3751971423625946,-0.009592145681381226,0,A pair of gold-tone jhumka earrings with sunburst tops and black bead fringes.,3,5,4,4,4
+p06_902,A,trial2_1200,0.38593196868896484,-0.000301361083984375,0,A pair of gold-tone jhumka earrings with sunburst tops and black bead fringes.,3,4,5,4,4
+p06_902,B,original_1200,0.3958069682121277,0.012899339199066162,1,A pair of gold-tone jhumka earrings with sunburst tops and black bead fringes.,3,4,5,4,4
+p07_137,A,original_1200,0.39218759536743164,0.08687916398048401,1,A pair of gold-tone starfish stud earrings with textured arms.,4,4,4,4,4
+p07_137,B,trial2_1200,0.38954147696495056,0.0884554386138916,1,A pair of gold-tone starfish stud earrings with textured arms.,4,4,4,4,4
+p07_519,A,trial2_1200,0.4025088846683502,0.0871221125125885,1,A pair of gold-tone starfish stud earrings with textured arms.,5,4,5,4,4.5
+p07_519,B,original_1200,0.41554224491119385,0.08991590142250061,1,A pair of gold-tone starfish stud earrings with textured arms.,5,5,5,4,4.75
+p07_902,A,trial2_1200,0.41555166244506836,0.08467808365821838,1,A pair of gold-tone starfish stud earrings with textured arms.,4,4,4,2,3.5
+p07_902,B,original_1200,0.4231399893760681,0.0871846079826355,1,A pair of gold-tone starfish stud earrings with textured arms.,4,4,4,2,3.5
+p08_137,A,trial2_1200,0.3261675536632538,-0.011009544134140015,0,A pair of gold-tone hexagonal stud earrings with a single purple center stone.,2,5,4,5,4
+p08_137,B,original_1200,0.3257555067539215,-0.010878175497055054,0,A pair of gold-tone hexagonal stud earrings with a single purple center stone.,2,5,4,5,4
+p08_519,A,original_1200,0.4020211398601532,0.07261833548545837,1,A pair of gold-tone hexagonal stud earrings with a single purple center stone.,4,5,4,4,4.25
+p08_519,B,trial2_1200,0.39119061827659607,0.07829552888870239,1,A pair of gold-tone hexagonal stud earrings with a single purple center stone.,5,5,4,5,4.75
+p08_902,A,original_1200,0.3675484359264374,0.04652753472328186,1,A pair of gold-tone hexagonal stud earrings with a single purple center stone.,3,5,4,4,4
+p08_902,B,trial2_1200,0.3865238130092621,0.06918656826019287,1,A pair of gold-tone hexagonal stud earrings with a single purple center stone.,3,2,4,3,3
+p09_137,A,original_1200,0.3501925468444824,-0.04014551639556885,0,A pair of gold-tone bow stud earrings with a clear stone at each knot.,2,5,5,5,4.25
+p09_137,B,trial2_1200,0.3532935380935669,-0.034184932708740234,0,A pair of gold-tone bow stud earrings with a clear stone at each knot.,2,5,5,5,4.25
+p09_519,A,original_1200,0.3632673919200897,0.023851096630096436,1,A pair of gold-tone bow stud earrings with a clear stone at each knot.,3,5,3,3,3.5
+p09_519,B,trial2_1200,0.34727752208709717,0.009774357080459595,1,A pair of gold-tone bow stud earrings with a clear stone at each knot.,3,5,4,3,3.75
+p09_902,A,trial2_1200,0.3365849256515503,0.002674013376235962,1,A pair of gold-tone bow stud earrings with a clear stone at each knot.,2,4,4,4,3.5
+p09_902,B,original_1200,0.3679901361465454,0.016194909811019897,1,A pair of gold-tone bow stud earrings with a clear stone at each knot.,4,4,4,4,4
+p10_137,A,trial2_1200,0.3657286465167999,0.033906400203704834,1,A pair of gold-tone spiral stud earrings with a raised smooth coil.,4,5,4,5,4.5
+p10_137,B,original_1200,0.35296598076820374,0.026497066020965576,1,A pair of gold-tone spiral stud earrings with a raised smooth coil.,4,5,4,5,4.5
+p10_519,A,trial2_1200,0.34018149971961975,-0.01695871353149414,0,A pair of gold-tone spiral stud earrings with a raised smooth coil.,2,5,4,3,3.5
+p10_519,B,original_1200,0.3419879972934723,0.0022933781147003174,1,A pair of gold-tone spiral stud earrings with a raised smooth coil.,2,5,3,3,3.25
+p10_902,A,original_1200,0.37321043014526367,-0.0036558210849761963,0,A pair of gold-tone spiral stud earrings with a raised smooth coil.,2,2,3,2,2.25
+p10_902,B,trial2_1200,0.3309839069843292,-0.019479900598526,0,A pair of gold-tone spiral stud earrings with a raised smooth coil.,2,3,3,3,2.75
+p11_137,A,trial2_1200,0.38989681005477905,0.04053691029548645,1,A pair of gold-tone drop earrings with long narrow bars and black spherical beads.,3,4,4,3,3.5
+p11_137,B,original_1200,0.31963497400283813,-0.019284218549728394,0,A pair of gold-tone drop earrings with long narrow bars and black spherical beads.,1,5,5,5,4
+p11_519,A,original_1200,0.3853662312030792,0.028581619262695312,1,A pair of gold-tone drop earrings with long narrow bars and black spherical beads.,3,5,4,5,4.25
+p11_519,B,trial2_1200,0.3637685775756836,-0.013379186391830444,0,A pair of gold-tone drop earrings with long narrow bars and black spherical beads.,2,5,4,4,3.75
+p11_902,A,trial2_1200,0.3975425958633423,0.021481424570083618,1,A pair of gold-tone drop earrings with long narrow bars and black spherical beads.,2,5,4,3,3.5
+p11_902,B,original_1200,0.38989943265914917,0.02386319637298584,1,A pair of gold-tone drop earrings with long narrow bars and black spherical beads.,2,5,4,3,3.5
+p12_137,A,original_1200,0.34486427903175354,0.0007013678550720215,1,A pair of gold-tone drop earrings with linked open circles increasing in size.,3,4,5,5,4.25
+p12_137,B,trial2_1200,0.3523048758506775,-0.0069509148597717285,0,A pair of gold-tone drop earrings with linked open circles increasing in size.,3,5,5,5,4.5
+p12_519,A,original_1200,0.3779105246067047,0.03958547115325928,1,A pair of gold-tone drop earrings with linked open circles increasing in size.,4,5,4,5,4.5
+p12_519,B,trial2_1200,0.3768855333328247,0.0180148184299469,1,A pair of gold-tone drop earrings with linked open circles increasing in size.,4,4,4,5,4.25
+p12_902,A,trial2_1200,0.371591180562973,0.019405066967010498,1,A pair of gold-tone drop earrings with linked open circles increasing in size.,3,4,4,4,3.75
+p12_902,B,original_1200,0.3748090863227844,0.01943829655647278,1,A pair of gold-tone drop earrings with linked open circles increasing in size.,3,4,4,4,3.75
+p13_137,A,trial2_1200,0.3335273265838623,-0.004345327615737915,0,A pair of gold-tone drop earrings with a blue oval stone beneath a small white flower.,1,5,4,5,3.75
+p13_137,B,original_1200,0.3401120603084564,0.012842506170272827,1,A pair of gold-tone drop earrings with a blue oval stone beneath a small white flower.,2,4,4,5,3.75
+p13_519,A,original_1200,0.37965255975723267,0.07812270522117615,1,A pair of gold-tone drop earrings with a blue oval stone beneath a small white flower.,4,5,5,5,4.75
+p13_519,B,trial2_1200,0.3264567255973816,0.016384989023208618,1,A pair of gold-tone drop earrings with a blue oval stone beneath a small white flower.,3,5,5,5,4.5
+p13_902,A,trial2_1200,0.3859538733959198,0.05750975012779236,1,A pair of gold-tone drop earrings with a blue oval stone beneath a small white flower.,2,3,4,4,3.25
+p13_902,B,original_1200,0.3400973379611969,0.00667998194694519,1,A pair of gold-tone drop earrings with a blue oval stone beneath a small white flower.,2,4,3,4,3.25
+p14_137,A,original_1200,0.35037750005722046,0.018977105617523193,1,A pair of gold-tone fan earrings with radiating ribs and a curved red border.,2,4,4,4,3.5
+p14_137,B,trial2_1200,0.3615001440048218,0.007953286170959473,1,A pair of gold-tone fan earrings with radiating ribs and a curved red border.,2,4,4,4,3.5
+p14_519,A,original_1200,0.36219361424446106,0.007469147443771362,1,A pair of gold-tone fan earrings with radiating ribs and a curved red border.,2,5,5,4,4
+p14_519,B,trial2_1200,0.3723732829093933,0.015708744525909424,1,A pair of gold-tone fan earrings with radiating ribs and a curved red border.,2,5,5,4,4
+p14_902,A,original_1200,0.36083701252937317,-0.0001749098300933838,0,A pair of gold-tone fan earrings with radiating ribs and a curved red border.,2,4,4,5,3.75
+p14_902,B,trial2_1200,0.3629426956176758,0.010986745357513428,1,A pair of gold-tone fan earrings with radiating ribs and a curved red border.,2,4,4,5,3.75
+p15_137,A,original_1200,0.3564932644367218,0.02323189377784729,1,A pair of gold-tone chandelier earrings with a green oval top and three pearl-like drops.,2,5,4,5,4
+p15_137,B,trial2_1200,0.3725571930408478,0.027580320835113525,1,A pair of gold-tone chandelier earrings with a green oval top and three pearl-like drops.,3,5,5,5,4.5
+p15_519,A,original_1200,0.35118749737739563,0.02754727005958557,1,A pair of gold-tone chandelier earrings with a green oval top and three pearl-like drops.,3,5,5,5,4.5
+p15_519,B,trial2_1200,0.369181364774704,0.014527052640914917,1,A pair of gold-tone chandelier earrings with a green oval top and three pearl-like drops.,3,4,5,4,4
+p15_902,A,original_1200,0.3601893186569214,0.02629837393760681,1,A pair of gold-tone chandelier earrings with a green oval top and three pearl-like drops.,3,5,4,4,4
+p15_902,B,trial2_1200,0.3604956865310669,0.025483369827270508,1,A pair of gold-tone chandelier earrings with a green oval top and three pearl-like drops.,3,5,4,4,4
+p16_137,A,original_1200,0.35579314827919006,0.01243409514427185,1,A pair of gold-tone chandelier earrings with a horizontal bar and graduated chain fringe.,4,5,4,5,4.5
+p16_137,B,trial2_1200,0.330199271440506,-0.008856475353240967,0,A pair of gold-tone chandelier earrings with a horizontal bar and graduated chain fringe.,3,5,4,5,4.25
+p16_519,A,trial2_1200,0.37184423208236694,0.005961477756500244,1,A pair of gold-tone chandelier earrings with a horizontal bar and graduated chain fringe.,4,4,5,3,4
+p16_519,B,original_1200,0.36058568954467773,0.01298937201499939,1,A pair of gold-tone chandelier earrings with a horizontal bar and graduated chain fringe.,4,5,5,4,4.5
+p16_902,A,trial2_1200,0.3647012412548065,0.005732834339141846,1,A pair of gold-tone chandelier earrings with a horizontal bar and graduated chain fringe.,3,5,4,3,3.75
+p16_902,B,original_1200,0.36569467186927795,0.006727844476699829,1,A pair of gold-tone chandelier earrings with a horizontal bar and graduated chain fringe.,3,5,4,3,3.75
+p17_137,A,trial2_1200,0.3551247715950012,0.0027540922164916992,1,A pair of gold-tone open kite-shaped earrings with a suspended round red bead.,2,5,4,5,4
+p17_137,B,original_1200,0.3533138036727905,0.005394399166107178,1,A pair of gold-tone open kite-shaped earrings with a suspended round red bead.,2,5,4,5,4
+p17_519,A,original_1200,0.35858154296875,0.0014435052871704102,1,A pair of gold-tone open kite-shaped earrings with a suspended round red bead.,2,4,5,3,3.5
+p17_519,B,trial2_1200,0.37919843196868896,0.007223218679428101,1,A pair of gold-tone open kite-shaped earrings with a suspended round red bead.,2,5,4,3,3.5
+p17_902,A,original_1200,0.3988276720046997,0.030613362789154053,1,A pair of gold-tone open kite-shaped earrings with a suspended round red bead.,3,4,4,4,3.75
+p17_902,B,trial2_1200,0.37455326318740845,0.005396068096160889,1,A pair of gold-tone open kite-shaped earrings with a suspended round red bead.,3,4,4,4,3.75
+p18_137,A,trial2_1200,0.37283584475517273,0.028060823678970337,1,A pair of gold-tone dragonfly earrings with elongated bodies and openwork wings.,3,4,5,4,4
+p18_137,B,original_1200,0.39752137660980225,0.04082304239273071,1,A pair of gold-tone dragonfly earrings with elongated bodies and openwork wings.,3,3,5,3,3.5
+p18_519,A,trial2_1200,0.4015774428844452,0.04553857445716858,1,A pair of gold-tone dragonfly earrings with elongated bodies and openwork wings.,4,5,5,3,4.25
+p18_519,B,original_1200,0.39160794019699097,0.03356802463531494,1,A pair of gold-tone dragonfly earrings with elongated bodies and openwork wings.,4,4,5,3,4
+p18_902,A,trial2_1200,0.38693055510520935,0.015088260173797607,1,A pair of gold-tone dragonfly earrings with elongated bodies and openwork wings.,2,4,4,3,3.25
+p18_902,B,original_1200,0.3761853575706482,0.027920782566070557,1,A pair of gold-tone dragonfly earrings with elongated bodies and openwork wings.,3,5,4,4,4
+p19_137,A,original_1200,0.3765416443347931,0.040539681911468506,1,A pair of gold-tone earrings shaped like overlapping leaves with alternating polished and ridged surfaces.,4,4,5,5,4.5
+p19_137,B,trial2_1200,0.3828195631504059,0.034264832735061646,1,A pair of gold-tone earrings shaped like overlapping leaves with alternating polished and ridged surfaces.,4,4,5,5,4.5
+p19_519,A,original_1200,0.37995481491088867,0.02045440673828125,1,A pair of gold-tone earrings shaped like overlapping leaves with alternating polished and ridged surfaces.,3,5,4,4,4
+p19_519,B,trial2_1200,0.3697623908519745,0.020725905895233154,1,A pair of gold-tone earrings shaped like overlapping leaves with alternating polished and ridged surfaces.,4,5,5,5,4.75
+p19_902,A,original_1200,0.3597697615623474,-0.0027174949645996094,0,A pair of gold-tone earrings shaped like overlapping leaves with alternating polished and ridged surfaces.,2,4,4,4,3.5
+p19_902,B,trial2_1200,0.35380786657333374,0.001928776502609253,1,A pair of gold-tone earrings shaped like overlapping leaves with alternating polished and ridged surfaces.,2,5,4,4,3.75
+p20_137,A,trial2_1200,0.346164345741272,0.012900203466415405,1,A pair of gold-tone crescent moon earrings with a small hanging star inside each curve.,3,4,4,4,3.75
+p20_137,B,original_1200,0.3605470657348633,0.05981898307800293,1,A pair of gold-tone crescent moon earrings with a small hanging star inside each curve.,3,4,3,3,3.25
+p20_519,A,trial2_1200,0.3263717293739319,0.01603710651397705,1,A pair of gold-tone crescent moon earrings with a small hanging star inside each curve.,2,5,4,2,3.25
+p20_519,B,original_1200,0.3809026777744293,0.027876317501068115,1,A pair of gold-tone crescent moon earrings with a small hanging star inside each curve.,3,5,4,4,4
+p20_902,A,trial2_1200,0.34795910120010376,-0.033963292837142944,0,A pair of gold-tone crescent moon earrings with a small hanging star inside each curve.,3,4,4,4,3.75
+p20_902,B,original_1200,0.4204580783843994,0.04877081513404846,1,A pair of gold-tone crescent moon earrings with a small hanging star inside each curve.,4,4,3,3,3.5
