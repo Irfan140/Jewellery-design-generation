@@ -60,11 +60,11 @@ One user can own many sessions, authentication accounts and designs. Each design
 
 \subsection{Functional checks}
 
-Ten backend tests and thirteen inference tests passed during the application audit. The backend suite exercised session handling, OAuth state checks, ownership, persistence, input validation and concurrent requests. An isolated browser test used Express, embedded PostgreSQL and a fixed image response for registration, generation, favourites, comparison, deletion and logout. The operator separately tested Google login and live generation. These checks establish functional behaviour under the tested conditions. No user study was conducted.
+Ten backend tests passed at release. After the Hub integration, all 18 inference tests passed, including checks for worker reuse and corrupt weights. The backend suite exercised session handling, OAuth state checks, ownership, persistence, input validation and concurrent requests. An isolated browser test used Express, embedded PostgreSQL and a fixed image response for registration, generation, favourites, comparison, deletion and logout. The operator separately tested Google login and live generation. These checks establish functional behaviour under the tested conditions. No user study was conducted.
 
 \subsection{Observed inference latency}
 
-The deployed endpoint received three sequential requests for one pair of gold-tone hoops with a green heart on each hoop, using seed 519. The service timer measures generation handling within FastAPI. The client timer spans the HTTP request and response processing in the benchmark script.
+Before the Hub integration, the endpoint received three sequential requests for one pair of gold-tone hoops with a green heart on each hoop, using seed 519. The service timer measures generation handling within FastAPI. The client timer spans the HTTP request and response processing in the benchmark script.
 
 \begin{center}
 \begin{tabular}{rrr}
@@ -82,6 +82,6 @@ The final two calls averaged 5.68 seconds inside the service and 14.59 seconds a
 
 \subsection{Local demonstration and operating limits}
 
-With Docker running, \texttt{bun run dev} starts the local application with fixture images selected by seed. This mode demonstrates the workflow without generating new images. After stopping the first run, \texttt{bun run dev:live} connects to the configured Modal service. Only inference has been deployed externally.
+With Docker running, \texttt{bun run dev} starts the local application with fixture images selected by seed. This mode demonstrates the workflow without generating new images. After stopping the first run, \texttt{bun run dev:live} connects to the configured Modal service. The browser, Express and PostgreSQL run locally. Modal hosts inference and Hugging Face stores the adapter.
 
 The application defaults to 50 live attempts per UTC day across users. Failed or timed-out attempts count because work may have begun. The database counter covers requests through Express. Direct calls to the inference endpoint fall outside this limit. Public release would require credential rotation, access controls for new registrations, storage planning and production authentication tests.

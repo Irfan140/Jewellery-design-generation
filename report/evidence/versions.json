@@ -1,0 +1,24 @@
+{
+  "latest_application_release": {
+    "tag": "v1.0.0",
+    "commit": "16e4fa0cc155bc2a6610f997687505b7ced5804e"
+  },
+  "model": {
+    "repository": "Irfan140/JDG-SD15-LoRA",
+    "tag": "v1.0.0",
+    "revision": "a3a21053e274b62330604ffdc917cf8228d13bb6",
+    "base": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "adapter": "original_1200",
+    "filename": "pytorch_lora_weights.safetensors",
+    "sha256": "345c0ff984c715c75d4abc5a2ff1cafbec218ec8437fb7c295fb51697cd6fef2",
+    "optimizer_steps": 1200,
+    "recommended_strength": 0.8
+  },
+  "dataset": {
+    "name": "RingFIR",
+    "metadata_file": "data/ringfir_captioned/metadata.jsonl",
+    "metadata_sha256": "6f708023142d3363503efdea7c67901343fc791aaa79a020bb286b9e9d7a9178",
+    "training_pairs": 2450,
+    "validation_pairs": 129
+  }
+}

@@ -60,7 +60,7 @@ Visual wins & 17 & 15\\\bottomrule
 \slide{SYSTEM}{How a description becomes a saved design}
 \point{01\quad React studio}{The designer chooses attributes, writes a prompt and submits the settings with a session cookie.}
 \point{02\quad Express and PostgreSQL}{The backend checks ownership, validates inputs and reserves one live attempt against the shared daily limit.}
-\point{03\quad FastAPI and Modal}{The inference service runs the selected adapter on a T4 GPU. Only the server holds the inference key.}
+\point{03\quad FastAPI and Modal}{Modal loads the pinned Hugging Face adapter, checks its SHA-256 digest and runs SD 1.5 on a T4 GPU.}
 \point{04\quad Private history}{The backend saves a 512 by 512 PNG and settings. The designer can compare, favourite, download or delete designs.}
 \slide{DEMONSTRATION}{From gallery to personal design history}
 \begin{minipage}{.27\linewidth}\centering\includegraphics[height=10cm]{figures/jdg-studio.jpg}\end{minipage}\hfill
@@ -70,10 +70,10 @@ Visual wins & 17 & 15\\\bottomrule
 \point{Identify the mode}{Mock mode returns saved samples by seed. Live mode runs the model on the supplied description.}
 \end{minipage}
 \slide{VERIFICATION}{How long did generation take?}
-\point{First deployed smoke test}{The service reported 106.14 seconds. A demonstration needs time for the GPU worker to start.}
-\point{Three subsequent requests}{The last two averaged 5.68 seconds in the service and 14.59 seconds at the client. The client also waits for transport and response processing.}
-\point{Functional checks}{10 backend and 13 inference tests passed. A separate browser walkthrough checked the design workflow with fixture images.}
-{\normalsize Three serial requests do not measure concurrent capacity.}
+\point{After Hugging Face integration}{One live request took 27.817 seconds in the service. Worker and cache state can affect this time.}
+\point{Earlier three-request benchmark}{The last two averaged 5.68 seconds in the service and 14.59 seconds at the client. The client also waits for transport and response processing.}
+\point{Functional checks}{10 backend and 18 inference tests passed. A separate browser walkthrough checked the design workflow with fixture images.}
+{\normalsize These observations cannot establish a speedup or concurrent capacity.}
 \slide{CONCLUSION}{A working design tool with limits on fine detail}
 \splitview{details.png}{
 \point{What worked}{Users can explore alternative earring concepts and retain the settings behind each result.}

@@ -1,0 +1,44 @@
+\section{Model hosting and release history}
+
+JDG tracks the application and the trained adapter separately. A change to the studio can leave the model unchanged. Conversely, a new adapter requires its own evaluation and an explicit update to the inference configuration.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Record & Revision & What it identifies\\
+\midrule
+GitHub v1.0.0 & \texttt{16e4fa0} & Application with local adapter upload\\
+Hugging Face v1.0.0 & \texttt{a3a2105} & Original 1,200-step adapter\\
+GitHub after release & \texttt{10b3cf9} & Code for fetching the hosted adapter\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{How the GPU worker obtains its weights}
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small\sffamily,draw=ink,text=ink,
+box/.style={draw=ink,rounded corners=3pt,align=center,minimum height=13mm,text width=4cm,fill=ink!4},
+flow/.style={-{Stealth},thick,draw=ink}]
+\node[box] (hub) at (0,0) {Hugging Face Hub\\Pinned LoRA revision};
+\node[box] (cache) at (5.45,0) {Modal volume\\Cached weights};
+\node[box] (verify) at (10.9,0) {GPU worker\\Verify SHA-256};
+\node[box] (gpu) at (10.9,-2.6) {Modal T4\\SD 1.5 with LoRA};
+\node[box] (api) at (5.45,-2.6) {FastAPI\\Authenticated request};
+\node[box] (backend) at (0,-2.6) {Express\\User session and quota};
+\draw[flow] (hub) -- node[above=7mm,text=gold] {On cache miss} (cache);
+\draw[flow] (cache) -- (verify);
+\draw[flow] (verify) -- node[right,text=gold] {Match} (gpu);
+\draw[flow] (backend) -- (api);
+\draw[flow] (api) -- (gpu);
+\end{tikzpicture}
+\caption{The upper path supplies model weights during initialization. The lower path carries generation requests. A warm worker reuses the loaded pipeline.}
+\end{figure}
+
+The deployed worker requests the exact Hub commit behind the model tag. It checks the downloaded file against a SHA-256 digest recorded during evaluation. A mismatch stops loading. The digest identifies the adapter bytes. Reproducing an image also depends on the base model, software environment, seed and sampling settings.
+
+\subsection{Verification after deployment}
+
+The operator ran the live smoke test against the updated Modal endpoint with seed 519. It returned a 512 by 512 PNG and reported 27.817 seconds of service time. This single observation cannot establish a speed improvement over the earlier deployment. The worker and cache states were uncontrolled.
+
+The accompanying \texttt{evidence/versions.json} records both release identifiers, the full adapter revision and checksum, and the digest of the caption metadata. The metadata digest covers the JSON Lines file alone. The archived application release retains its original deployment method.

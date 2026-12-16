@@ -35,6 +35,12 @@ The silent backup walkthrough uses a fixed gallery image and disposable account.
 
 **Why split inference from the backend?** The Python worker runs the diffusion pipeline on a GPU. The Bun API manages sessions, ownership, limits and storage. The browser does not need the inference key.
 
-**How fast is it?** The deployed smoke test reported about 106 seconds. The last two benchmark requests averaged 5.68 seconds on the server and 14.59 seconds at the client. These are individual observations from a small run, not guaranteed latency.
+**How fast is it?** After the Hub integration, a single smoke test reported 27.817 seconds of service time. The earlier deployment had a 106-second smoke test. The startup conditions varied, so the difference cannot be attributed to the change in hosting. The last two benchmark requests averaged 5.68 seconds on the server and 14.59 seconds at the client. These are individual observations from a small run, not guaranteed latency.
 
 **How would you test generalisation?** Group similar designs before splitting, hold out entire families and use several seeds per prompt. Report exact attribute matches and uncertainty across prompts.
+
+**Why do both repositories say v1.0.0?** The GitHub tag identifies the original application release. The Hugging Face tag identifies the trained adapter. The application release uploaded a local file. A later code change at `10b3cf9` made Modal retrieve the same weights from the Hub.
+
+**Does Hugging Face generate the image?** Hugging Face stores the weights. Modal caches the file, verifies its digest and runs the model on a T4. A mismatch stops loading. A warm worker can reuse its pipeline.
+
+**How would you roll back a model change?** Restore the previous Hub commit and matching digest in the inference configuration, redeploy and verify a known prompt and seed. The version manifest documents the selection. Editing the manifest alone has no effect on a running worker.
