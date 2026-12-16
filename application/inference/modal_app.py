@@ -6,7 +6,9 @@ import os
 import modal
 
 root = Path(__file__).resolve().parent
-remote_weights = "/models/pytorch_lora_weights.safetensors"
+ADAPTER_REPO = "Irfan140/JDG-SD15-LoRA"
+# v1.0.0, pinned to the immutable commit even if the tag moves.
+ADAPTER_REVISION = "a3a21053e274b62330604ffdc917cf8228d13bb6"
 project = root / "pyproject.toml"
 
 app = modal.App("ringfir-inference")
@@ -17,7 +19,7 @@ gpu = (
     .env({"HF_HOME": "/cache/huggingface", "USE_TF": "0"})
     .add_local_python_source("app")
 )
-# Only the deploying machine has the repository and the local adapter.
+# Read deployment settings only on the deploying machine.
 idle_seconds = 30
 if modal.is_local():
     from dotenv import dotenv_values
@@ -25,12 +27,6 @@ if modal.is_local():
     idle_seconds = int(os.getenv("GPU_IDLE_SECONDS", config.get("GPU_IDLE_SECONDS", "30")))
     if not 2 <= idle_seconds <= 3600:
         raise ValueError("GPU_IDLE_SECONDS must be between 2 and 3600")
-    from app.core.config import DEFAULT_PATH
-    from app.models.pipeline import verify_weights
-
-    weights = (root / DEFAULT_PATH).resolve()
-    verify_weights(weights)
-    gpu = gpu.add_local_file(str(weights), remote_weights)
 
 cache = modal.Volume.from_name("ringfir-model-cache", create_if_missing=True)
 
@@ -39,7 +35,17 @@ cache = modal.Volume.from_name("ringfir-model-cache", create_if_missing=True)
 def worker():
     from app.core.config import EngineSettings
     from app.services.generation import LocalGenerator
-    return LocalGenerator(EngineSettings(mode="live", weights=remote_weights, timeout=140))
+    from app.models.pipeline import verify_weights
+    from huggingface_hub import hf_hub_download
+
+    weights = Path(hf_hub_download(
+        repo_id=ADAPTER_REPO,
+        filename="pytorch_lora_weights.safetensors",
+        revision=ADAPTER_REVISION,
+        token=False,
+    ))
+    verify_weights(weights)
+    return LocalGenerator(EngineSettings(mode="live", weights=weights, timeout=140))
 
 
 @app.function(image=gpu, gpu="T4", max_containers=1, min_containers=0,

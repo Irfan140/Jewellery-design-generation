@@ -49,9 +49,9 @@ Errors include 401 for credentials, 422 for validation or filtered batches, 503 
 
 ## Modal deployment
 
-Use a trusted Modal account. Deployment uploads the adapter and Python source to your workspace. GPU calls, storage, idle time and cold starts can consume credits. Check billing limits before deployment. Use a separate production key and keep it in a Modal secret named ringfir-api under INFERENCE_API_KEY. Use the same key in your server-side caller. Set INFERENCE_MAX_IMAGES to 1 in the secret for a low-cost demo.
+Use a trusted Modal account. Deployment uploads Python source. On first use the GPU worker downloads the public [JDG adapter v1.0.0](https://huggingface.co/Irfan140/JDG-SD15-LoRA/tree/v1.0.0) into the Hugging Face cache on the Modal volume. It uses the exact tagged commit and verifies the SHA-256 before loading. A fresh cache requires public read access. Your local CLI login is never forwarded. GPU calls, storage, idle time and cold starts can consume credits. Check billing limits before deployment. Use a separate production key and keep it in a Modal secret named ringfir-api under INFERENCE_API_KEY. Use the same key in your server-side caller. Set INFERENCE_MAX_IMAGES to 1 in the secret for a low-cost demo.
 
-1. Verify that ../../data/original_1200/pytorch_lora_weights.safetensors is present. The deploy script checks the SHA-256 from the final evaluation.
+1. Check the adapter revision in `modal_app.py` and the expected digest in `app/core/config.py` when changing model versions. Only local live inference needs a local adapter file.
 2. Install the client and authenticate.
 
 ```sh

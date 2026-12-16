@@ -75,3 +75,9 @@ Upload the contents of [report/](report/README.txt) to Overleaf with pdfLaTeX se
 - [viva.md](report/viva.md) contains the demo plan and practice questions.
 
 Generated PDFs, videos and ZIP archives in `outputs/` are local artifacts. See [AGENTS.md](AGENTS.md) for component checks and development conventions.
+
+## Version tracking
+
+JDG uses one GitHub release for the repository and separate [Hugging Face tags](https://huggingface.co/Irfan140/JDG-SD15-LoRA/tree/v1.0.0) for the adapter. See the [changelog](CHANGELOG.md) for changes since the latest release and [versions.json](versions.json) for the selected weights and dataset metadata checksum.
+
+When switching adapters, update the Modal revision and expected checksum together, verify the weights and run the inference tests. Record the selection in the manifest and changelog. The manifest documents the configuration. Editing it alone does not change the deployed model.
