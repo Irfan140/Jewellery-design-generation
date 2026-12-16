@@ -6,7 +6,7 @@ from app.services.generation import LocalGenerator
 
 
 def create_app(settings=None, generator=None):
-    api = FastAPI(title="RingFIR Inference", version="0.1.0", swagger_ui_parameters={"persistAuthorization": False})
+    api = FastAPI(title="JDG Inference", version="0.1.0", swagger_ui_parameters={"persistAuthorization": False})
     api.state.settings = settings or Settings.load()
     api.state.generate = generator or LocalGenerator(api.state.settings)
     api.include_router(router)

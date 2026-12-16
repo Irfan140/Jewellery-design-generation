@@ -1,4 +1,4 @@
-# RingFIR inference
+# JDG inference
 
 FastAPI serves a single earring adapter. Local development uses saved images by default. Live inference uses Stable Diffusion 1.5 and the Original 1200 U-Net adapter on CUDA. The application backend should call this service directly. Keep its key out of React, browser storage and Vite variables.
 

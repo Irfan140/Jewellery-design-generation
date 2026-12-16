@@ -1,4 +1,4 @@
-# RingFIR backend
+# JDG backend
 
 Bun runs Express on port 4100. Better Auth manages cookie sessions. Prisma stores accounts, generation settings and private PNGs in PostgreSQL. Only the backend calls FastAPI.
 

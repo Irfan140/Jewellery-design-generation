@@ -17,7 +17,7 @@ protected = [Depends(authenticate)]
 
 @router.get("/")
 def index():
-    return {"service": "RingFIR Inference", "health": "/health", "docs": "/docs"}
+    return {"service": "JDG Inference", "health": "/health", "docs": "/docs"}
 
 
 @router.get("/health")

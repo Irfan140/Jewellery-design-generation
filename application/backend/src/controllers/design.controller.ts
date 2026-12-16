@@ -29,7 +29,7 @@ export function designController(service: DesignService) {
       const { id } = idSchema.parse(req.params)
       const { download } = imageSchema.parse(req.query)
       const png = await service.image(res.locals.userId, id)
-      if (download) res.attachment('ringfir-' + id + '.png')
+      if (download) res.attachment('jdg-' + id + '.png')
       res.set('Cross-Origin-Resource-Policy', 'cross-origin').type('png').send(Buffer.from(png))
     },
     async favorite(req: Request, res: Response) {

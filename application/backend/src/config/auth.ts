@@ -5,7 +5,7 @@ import type { Env } from './env'
 
 export function createAuth(db: PrismaClient, env: Env) {
   return betterAuth({
-    appName: 'RingFIR',
+    appName: 'JDG',
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.FRONTEND_ORIGIN],
