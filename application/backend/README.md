@@ -60,4 +60,13 @@ Routes invoke controllers that parse Zod schemas and call services. Repositories
 
 Run `bun run db:migrate` before starting an updated backend. LIVE_DAILY_LIMIT defaults to 50 live attempts across the whole database per UTC day. Set it to 0 to pause new live generation via Express. Mock requests bypass this counter. Use the local FastAPI URL for mock mode.
 
-The backend reserves an attempt just before dispatch. Failures and timeouts count, and deleting designs does not reset the counter. The per-user minute and concurrency limits are process-local. Direct requests to Modal bypass Express. See the [application audit](../AUDIT.md) for deployment checks.
+The backend reserves an attempt just before dispatch. Failures and timeouts count, and deleting designs does not reset the counter. The per-user minute and concurrency limits are process-local. Direct requests to Modal bypass Express.
+
+## Before public deployment
+
+- Rotate any previously exposed inference key in the Modal secret `ringfir-api` and both local service configurations. Redeploy inference, restart Express and verify that `/v1/model` rejects the old key and accepts the new one. Revoke any exposed sessions.
+- Restrict public generation until access controls and spending limits are in place. Email sign-up allows unverified users. Monitor Modal usage because the shared attempt limit cannot guarantee a spending cap.
+- Configure same-site HTTPS origins, the Google callback, proxy trust and shared rate limits. Allow more than 155 seconds for generation requests. Test sign-in, sign-out, expiry and account switching.
+- Test PostgreSQL backup and restore, including saved PNGs. Review storage and retention as design history grows.
+- During rollout, verify that one controlled live generation consumes one budget attempt. Test keyboard and screen reader navigation on real devices.
+- When upgrading Prisma, review the dependency overrides in `package.json`, rerun dependency audits and verify client generation and migrations.

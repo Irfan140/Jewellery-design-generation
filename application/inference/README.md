@@ -65,12 +65,13 @@ uv pip install -r pyproject.toml --extra deploy
 .venv/bin/modal serve modal_app.py
 ```
 
-4. Copy the HTTPS URL from Modal. In a second terminal run the following against your own endpoint. The smoke script reads the local .env key unless overridden. The live test generates one image and uses GPU time.
+4. Set `INFERENCE_URL` in `application/inference/.env` to your own HTTPS Modal web origin. Shell variables take precedence. Both smoke.py and benchmark.py accept only that exact remote origin or local HTTP/HTTPS on localhost or 127.0.0.1. They reject paths and redirects and bypass proxies. In a second terminal run the following against your own endpoint. The smoke script reads the local .env key unless overridden. The live test generates one image and uses GPU time.
 
 ```sh
+export INFERENCE_URL=https://your-endpoint.modal.run
 read -rs INFERENCE_API_KEY
 export INFERENCE_API_KEY
-.venv/bin/python smoke.py https://YOUR-URL.modal.run --expect live
+.venv/bin/python smoke.py "$INFERENCE_URL" --expect live
 unset INFERENCE_API_KEY
 ```
 
@@ -95,7 +96,7 @@ GET / returns links to /health and /docs without allocating a GPU. The GPU worke
 
 Set GPU_IDLE_SECONDS in the deploying shell or local .env before running Modal. The default is 30 and the supported range here is 2 to 3600. Redeploy after changing it. A longer window can reduce cold starts but increases potential idle charges. This setting is read on the deploying machine, independent of the runtime secret.
 
-Run the benchmark from this directory. The second command sends three billable live requests, one image per request. Use the permanent HTTPS URL printed by Modal and the matching API key.
+Run the benchmark from this directory. The second command sends three billable live requests, one image per request. Update INFERENCE_URL when switching from the temporary endpoint to the permanent one. Use the permanent HTTPS URL printed by Modal and the matching API key.
 
 ```sh
 .venv/bin/python benchmark.py
