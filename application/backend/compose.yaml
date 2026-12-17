@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: ringfir
       POSTGRES_USER: ringfir
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.development}
     ports:
       - '127.0.0.1:5433:5432'
     volumes:

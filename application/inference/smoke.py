@@ -2,14 +2,11 @@
 import argparse
 import base64
 import json
-import os
 import re
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
-from dotenv import dotenv_values
-
-from app.core.config import ROOT, Settings
+from app.core.config import Settings, inference_env
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -22,9 +19,7 @@ def trusted_origin(value):
     local = re.fullmatch(r"https?://(?:localhost|127\.0\.0\.1)(?::([0-9]{1,5}))?", origin)
     if local and 1 <= int(local[1] or 80) <= 65535:
         return origin
-    configured = os.environ.get("INFERENCE_URL")
-    if configured is None:
-        configured = dotenv_values(ROOT / ".env").get("INFERENCE_URL")
+    configured = inference_env().get("INFERENCE_URL")
     if (origin == (configured or "").removesuffix("/")
             and re.fullmatch(r"https://(?:[a-z0-9-]+\.)+modal\.run", origin)):
         return origin

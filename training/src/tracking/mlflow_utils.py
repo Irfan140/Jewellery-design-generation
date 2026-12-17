@@ -1,3 +1,4 @@
+from pathlib import Path
 import os
 import warnings
 from contextlib import contextmanager
@@ -20,7 +21,7 @@ class Tracker:
 @contextmanager
 def tracking(cfg, out, name):
     from dotenv import load_dotenv
-    load_dotenv()
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     (out / "config.yaml").write_text(yaml.safe_dump(cfg))
     log = Tracker()
     if cfg["mlflow"]["enabled"]:

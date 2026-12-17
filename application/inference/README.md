@@ -4,12 +4,12 @@ FastAPI serves a single earring adapter. Local development uses saved images by 
 
 ## Local mock
 
-Run these commands from application/inference with uv installed. The first setup creates a private key if .env is missing. Keep that file local.
+Run these commands from application/inference with uv installed. The first setup creates a private key if .env.development is missing. Keep that file local.
 
 ```sh
 uv venv --python 3.13
 uv pip install -r pyproject.toml
-test -f .env || (umask 077 && sed "s/^INFERENCE_API_KEY=$/INFERENCE_API_KEY=$(openssl rand -hex 32)/" .env.example > .env)
+test -f .env.development || (umask 077 && sed "s/^INFERENCE_API_KEY=$/INFERENCE_API_KEY=$(openssl rand -hex 32)/" .env.example > .env.development)
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
@@ -65,7 +65,7 @@ uv pip install -r pyproject.toml --extra deploy
 .venv/bin/modal serve modal_app.py
 ```
 
-4. Set `INFERENCE_URL` in `application/inference/.env` to your own HTTPS Modal web origin. Shell variables take precedence. Both smoke.py and benchmark.py accept only that exact remote origin or local HTTP/HTTPS on localhost or 127.0.0.1. They reject paths and redirects and bypass proxies. In a second terminal run the following against your own endpoint. The smoke script reads the local .env key unless overridden. The live test generates one image and uses GPU time.
+4. Set `INFERENCE_URL` in `application/inference/.env.development` to your own HTTPS Modal web origin. Shell variables take precedence. Both smoke.py and benchmark.py accept only that exact remote origin or local HTTP/HTTPS on localhost or 127.0.0.1. They reject paths and redirects and bypass proxies. In a second terminal run the following against your own endpoint. The smoke script reads the local .env.development key unless overridden. The live test generates one image and uses GPU time.
 
 ```sh
 export INFERENCE_URL=https://your-endpoint.modal.run
@@ -85,7 +85,7 @@ For local live mode install `uv pip install -r pyproject.toml --extra live` with
 
 ```sh
 docker build -t ringfir-api .
-docker run --rm --env-file .env -p 127.0.0.1:8000:8000 ringfir-api
+docker run --rm --env-file .env.development -p 127.0.0.1:8000:8000 ringfir-api
 ```
 
 For a CUDA-enabled Docker host build with --build-arg MODE=live and run with --gpus all, -e INFERENCE_MODE=live and a read-only bind mount from the adapter file to /models/pytorch_lora_weights.safetensors. Ensure LORA_PATH points to that container path. No weights or environment files are baked into the Docker image.
@@ -94,7 +94,7 @@ For a CUDA-enabled Docker host build with --build-arg MODE=live and run with --g
 
 GET / returns links to /health and /docs without allocating a GPU. The GPU worker loads the verified Original 1200 adapter into the U-Net only. It retains the safety checker. CUDA unavailability and GPU memory exhaustion return HTTP 503. Check the worker logs before retrying. Never retry a failed batch automatically.
 
-Set GPU_IDLE_SECONDS in the deploying shell or local .env before running Modal. The default is 30 and the supported range here is 2 to 3600. Redeploy after changing it. A longer window can reduce cold starts but increases potential idle charges. This setting is read on the deploying machine, independent of the runtime secret.
+Set GPU_IDLE_SECONDS in the deploying shell or local .env.development before running Modal. The default is 30 and the supported range here is 2 to 3600. Redeploy after changing it. A longer window can reduce cold starts but increases potential idle charges. This setting is read on the deploying machine, independent of the runtime secret.
 
 Run the benchmark from this directory. The second command sends three billable live requests, one image per request. Update INFERENCE_URL when switching from the temporary endpoint to the permanent one. Use the permanent HTTPS URL printed by Modal and the matching API key.
 
@@ -117,3 +117,5 @@ Four successful T4 smoke requests at seed 519, 512 x 512, 25 steps, guidance 7 a
 | 4 | 7.0409 | No reload logged |
 
 The last two averaged 7.006 seconds. The dashboard showed $0.05 total usage including $0.04 for T4 in the observed window. This includes idle and startup costs. The small sample cannot predict a monthly bill. Verify the updated loader with smoke.py after deployment.
+
+Python defaults to `.env.development`. Set `INFERENCE_ENV=production` to select the local, ignored `.env.production` file for Uvicorn or the smoke and benchmark tools. Modal uses its configured runtime secret.

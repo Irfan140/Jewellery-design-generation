@@ -1,7 +1,7 @@
 import { createAuthClient } from 'better-auth/react'
 import { QueryClient, useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
-export const base = import.meta.env.VITE_API_URL || 'http://localhost:4100'
+export const base = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4100' : location.origin)
 export const auth = createAuthClient({ baseURL: base })
 export const createCache = () =>
   new QueryClient({

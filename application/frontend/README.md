@@ -16,3 +16,5 @@ The public home and gallery lead into a protected studio. Sample links carry the
 The carousel uses generated campaign artwork. The gallery uses 12 sample PNGs from the project's original 1,200-step evaluation at strength 0.8. Prompt and seed metadata are in src/lib/gallery.json. Generated images are concepts and do not guarantee manufacturing feasibility.
 
 Run `bun run lint` and `bun run build` for checks. Serve dist with a fallback to index.html for client routes. For production use HTTPS, same-site web and API origins, matching backend FRONTEND_ORIGIN and BETTER_AUTH_URL, and the corresponding Google callback URL.
+
+Vite reads the local `.env.development` for `bun run dev` and `.env.production` for `bun run build`. Set `VITE_API_URL` to the HTTPS API origin for a split deployment. An empty production value uses the browser origin, which requires a same-origin API proxy.

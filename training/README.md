@@ -2,7 +2,7 @@
 
 Train a Stable Diffusion 1.5 attention LoRA on the cleaned RingFIR earring images. This follows the layout of [Irfan140/GAN](https://github.com/Irfan140/GAN). The U-Net attention adapters are trainable. The VAE, text encoder and original U-Net parameters stay frozen.
 
-Run local commands from `training/` after running `cd training` at the repository root. Data stays in `../data/`. Tracking can use the root `../.env`. The original 1,200-step adapter is the [selected default](evaluation/finalists/README.md).
+Run local commands from `training/` after running `cd training` at the repository root. Data stays in `../data/`. Tracking can use `training/.env` (copy `.env.example` inside `training/` to get started). The original 1,200-step adapter is the [selected default](evaluation/finalists/README.md).
 
 ## Kaggle quick start
 

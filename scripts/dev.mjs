@@ -100,13 +100,16 @@ async function main() {
   const mock = mode === 'mock'
   const python = inference + '/.venv/bin/python'
   for (const path of [
-    backend + '/.env',
+    backend + '/.env.development',
     backend + '/node_modules/.bin/prisma',
     frontend + '/node_modules/.bin/vite',
     ...(mock ? [python] : []),
   ])
     if (!existsSync(path)) throw Error('Missing ' + path + '. Follow the setup in README.md.')
-  const env = parseEnv(readFileSync(backend + '/.env', 'utf8'))
+  const env = {
+    ...parseEnv(readFileSync(backend + '/.env.development', 'utf8')),
+    NODE_ENV: 'development',
+  }
   const db = new URL(env.DATABASE_URL)
   if (
     !['localhost', '127.0.0.1'].includes(db.hostname) ||
@@ -125,13 +128,13 @@ async function main() {
   if (offset) Object.assign(env, { PORT: String(port), BETTER_AUTH_URL: api, FRONTEND_ORIGIN: web })
   if (env.BETTER_AUTH_URL !== api || env.FRONTEND_ORIGIN !== web)
     throw Error(
-      'Set BETTER_AUTH_URL=' + api + ' and FRONTEND_ORIGIN=' + web + ' in application/backend/.env',
+      'Set BETTER_AUTH_URL=' + api + ' and FRONTEND_ORIGIN=' + web + ' in application/backend/.env.development',
     )
   const url = 'http://127.0.0.1:' + mockPort
   env.INFERENCE_MODE = mode
   if (mock) {
     env.INFERENCE_URL = url
-    const local = inference + '/.env'
+    const local = inference + '/.env.development'
     env.INFERENCE_API_KEY =
       (existsSync(local) && parseEnv(readFileSync(local, 'utf8')).INFERENCE_API_KEY) ||
       randomBytes(32).toString('hex')
@@ -140,7 +143,7 @@ async function main() {
     !env.INFERENCE_API_KEY
   ) {
     throw Error(
-      'Set the HTTPS Modal endpoint and INFERENCE_API_KEY in application/backend/.env before using dev:live.',
+      'Set the HTTPS Modal endpoint and INFERENCE_API_KEY in application/backend/.env.development before using dev:live.',
     )
   }
   console.log(
@@ -175,7 +178,11 @@ async function main() {
         '--port',
         String(mockPort),
       ],
-      { INFERENCE_MODE: 'mock', INFERENCE_API_KEY: env.INFERENCE_API_KEY },
+      {
+        INFERENCE_ENV: 'development',
+        INFERENCE_MODE: 'mock',
+        INFERENCE_API_KEY: env.INFERENCE_API_KEY,
+      },
     )
     await ready(url + '/health')
   }

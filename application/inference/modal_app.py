@@ -1,7 +1,6 @@
 """Deploy from application/inference with modal deploy modal_app.py."""
 from functools import lru_cache
 from pathlib import Path
-import os
 
 import modal
 
@@ -22,9 +21,8 @@ gpu = (
 # Read deployment settings only on the deploying machine.
 idle_seconds = 30
 if modal.is_local():
-    from dotenv import dotenv_values
-    config = dotenv_values(root / ".env")
-    idle_seconds = int(os.getenv("GPU_IDLE_SECONDS", config.get("GPU_IDLE_SECONDS", "30")))
+    from app.core.config import inference_env
+    idle_seconds = int(inference_env().get("GPU_IDLE_SECONDS", "30"))
     if not 2 <= idle_seconds <= 3600:
         raise ValueError("GPU_IDLE_SECONDS must be between 2 and 3600")
 

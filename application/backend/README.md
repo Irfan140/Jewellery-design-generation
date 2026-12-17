@@ -8,13 +8,13 @@ Use Bun, Node.js 22.12+ for the Prisma CLI and Docker Compose. From `application
 
 ```sh
 bun install
-cp -n .env.example .env
+cp -n .env.example .env.development
 ```
 
 For a new environment, generate a unique BETTER_AUTH_SECRET with `openssl rand -hex 32`. Replace the development password in both POSTGRES_PASSWORD and DATABASE_URL before starting Compose. Use the same INFERENCE_API_KEY as in the inference service. Keep secrets out of Vite and Git.
 
 ```sh
-docker compose up -d --wait
+docker compose --env-file .env.development up -d --wait
 bun run db:generate
 bun run db:migrate
 bun run check
@@ -70,3 +70,5 @@ The backend reserves an attempt just before dispatch. Failures and timeouts coun
 - Test PostgreSQL backup and restore, including saved PNGs. Review storage and retention as design history grows.
 - During rollout, verify that one controlled live generation consumes one budget attempt. Test keyboard and screen reader navigation on real devices.
 - When upgrading Prisma, review the dependency overrides in `package.json`, rerun dependency audits and verify client generation and migrations.
+
+Fill in the server values in the local, ignored `.env.production` file or inject them through your host. From this directory, run `NODE_ENV=production bun run db:migrate` against the production database, then `bun run start`. `bun run dev` loads `.env.development`.

@@ -1,0 +1,2 @@
+# Scripts and Prisma select the environment file explicitly.
+env = false

@@ -24,14 +24,14 @@ On Linux or macOS, install Bun, Node.js 22.13+, Docker with Compose, uv and Open
 From the repository root, install the dependencies and create the backend configuration.
 
 ```sh
-(cd application/backend && bun install --frozen-lockfile && cp -n .env.example .env)
+(cd application/backend && bun install --frozen-lockfile && cp -n .env.example .env.development)
 (cd application/frontend && bun install --frozen-lockfile)
 (cd application/inference && uv venv --python 3.13 && uv pip install -r pyproject.toml)
 ```
 
-In `application/backend/.env`, set `BETTER_AUTH_SECRET` to the output of `openssl rand -hex 32`. Before the first database startup, generate a separate password with the same command and replace `local_dev_only` in both `POSTGRES_PASSWORD` and `DATABASE_URL`. Keep existing credentials if the database is already initialized.
+In `application/backend/.env.development`, set `BETTER_AUTH_SECRET` to the output of `openssl rand -hex 32`. Before the first database startup, generate a separate password with the same command and replace `local_dev_only` in both `POSTGRES_PASSWORD` and `DATABASE_URL`. Keep existing credentials if the database is already initialized.
 
-The mock launcher shares a temporary key between Express and FastAPI if no inference key is configured in `application/inference/.env`. For live generation, set `INFERENCE_URL` to the deployed HTTPS `.modal.run` origin without a trailing slash and set `INFERENCE_API_KEY` in `application/backend/.env`. Keep these credentials out of the frontend.
+The mock launcher shares a temporary key between Express and FastAPI if no inference key is configured in `application/inference/.env.development`. For live generation, set `INFERENCE_URL` to the deployed HTTPS `.modal.run` origin without a trailing slash and set `INFERENCE_API_KEY` in `application/backend/.env.development`. Keep these credentials out of the frontend.
 
 ### Start the application
 
@@ -39,12 +39,12 @@ Start Docker and stop any separately running JDG terminals first. Choose one com
 
 | Command | Inference |
 | --- | --- |
-| `bun run dev` | Local FastAPI on port 8000 using saved mock images. Safe for rehearsals even when the backend .env selects live. |
+| `bun run dev` | Local FastAPI on port 8000 using saved mock images. Safe for rehearsals even when the backend .env.development selects live. |
 | `bun run dev:live` | Existing Modal service from the backend .env. Requires Internet and uses credits when generating designs. |
 
 Wait for **JDG ready**, then visit [localhost:5173](http://localhost:5173). Express listens on port 4100. Both modes share the local database, including accounts and design history. Mock images depend on the seed and ignore prompt text. Use live mode for a new prompt-driven design.
 
-Press Ctrl+C before switching modes. PostgreSQL stays running. To stop it separately, run `docker compose stop postgres` from `application/backend`. The launcher leaves saved .env files unchanged. It starts Compose, generates Prisma Client and applies pending migrations to the local ringfir database on port 5433.
+Press Ctrl+C before switching modes. PostgreSQL stays running. To stop it separately, run `docker compose --env-file .env.development stop postgres` from `application/backend`. The launcher leaves saved .env.development files unchanged. It starts Compose, generates Prisma Client and applies pending migrations to the local ringfir database on port 5433.
 
 For a port conflict, stop the conflicting server or run `JDG_PORT_OFFSET=231 bun run dev` for ports 5404 (web), 4331 (API) and 8231 (mock). Use email login with alternate ports unless you have also registered the alternate Google callback. Use a separate browser profile if running alongside another instance because localhost cookies span ports.
 
@@ -58,7 +58,7 @@ python train.py --check
 python -m unittest discover -s tests
 ```
 
-The data check expects `data/ringfir_captioned/metadata.jsonl` and its images at the repository root. Set `RINGFIR_ROOT` or pass `--data` to override that location. Keep local tracking secrets in the ignored root `.env`. See [.env.example](.env.example).
+The data check expects `data/ringfir_captioned/metadata.jsonl` and its images at the repository root. Set `RINGFIR_ROOT` or pass `--data` to override that location. Keep local tracking secrets in the ignored `training/.env`. See [the training environment template](training/.env.example).
 
 ## Selected model
 
