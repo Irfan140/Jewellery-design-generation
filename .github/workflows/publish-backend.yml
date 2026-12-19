@@ -37,6 +37,7 @@ jobs:
           bun install --frozen-lockfile
           bun run db:generate
           bun run check
+          bash tests/deploy.sh
 
       - name: Sign in to Docker Hub
         env:

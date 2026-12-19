@@ -248,6 +248,26 @@ In GitHub Settings → Environments create production, restrict deployments to m
 - VPS_SSH_KEY is the entire private key from ~/.ssh/jdg_actions including the header and footer. Keep it out of Git and chat.
 - VPS_HOST_KEY is the full public host key line from the last command above. The workflow checks it before signing in.
 
-Ensure the runner can reach SSH under your firewall policy. Set the **repository variable** JDG_AUTO_DEPLOY to true under Settings → Secrets and variables → Actions → Variables. Merge the workflow into main or manually run it on main. Inspect both jobs and confirm the public readiness response. Set the variable to false to pause future deployments. Superseded commits are skipped, so run manually on current main if unrelated changes landed during publication.
+Ensure the runner can reach SSH under your firewall policy. Set the **repository variable** JDG_AUTO_DEPLOY to true under Settings → Secrets and variables → Actions → Variables. Merge the workflow into main or manually run it on main. Inspect both jobs and confirm the public readiness response. Set the variable to false to pause future deployments. The deployment skips builds superseded by backend or workflow changes. Unrelated merges do not block deployment.
 
 The workflow updates the backend image only. Copy future changes to compose.production.yaml and scripts/deploy.sh separately. Keep .env.production on the VPS. For manual recovery use the previous SHA with the Compose commands above.
+
+### JDG image retention on Lightsail
+
+After public readiness succeeds, the deploy script keeps the current and
+previous backend tags, filling a total of three with the newest remaining
+builds by image creation time. Tags used by running or stopped containers
+are also protected. Only local `irfan140/jdg-backend` tags with a full commit
+SHA are eligible. Cleanup failures warn without rolling back a healthy app.
+Docker Hub tags, volumes and other repositories are untouched.
+
+To update an existing installation, run from `application/backend` after
+reviewing the script. The next successful deployment activates cleanup.
+
+```sh
+scp scripts/deploy.sh lightsail:/opt/apps/jdg/deploy.sh.new
+ssh lightsail 'cd /opt/apps/jdg && bash -n deploy.sh.new && cp -p deploy.sh deploy.sh.bak && mv deploy.sh.new deploy.sh'
+```
+
+Run `bash tests/deploy.sh` locally to exercise deployment and retention with
+mock commands.
