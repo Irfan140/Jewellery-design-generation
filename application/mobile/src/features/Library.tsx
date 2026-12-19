@@ -1,3 +1,4 @@
+import { useNetworkState } from 'expo-network'
 import { useState } from 'react'
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
@@ -13,6 +14,8 @@ function Library({ favorites }: { favorites: boolean }) {
   const [page, setPage] = useState(1)
   const [first, pick] = useState<string | null>(null)
   const t = useTheme()
+  const network = useNetworkState()
+  const offline = network.isConnected === false || network.isInternetReachable === false
   const query = useQuery({
     queryKey: ['library', favorites, page],
     queryFn: () => designs.list(page, favorites),
@@ -57,8 +60,18 @@ function Library({ favorites }: { favorites: boolean }) {
           {first ? 'Choose a second design.' : 'Choose two designs to compare.'}
         </Copy>
       )}
-      {query.isPending && <Copy>Loading designs…</Copy>}
-      {query.error && (
+      {offline && <Copy variant="meta">You’re offline. Pull to refresh when you reconnect.</Copy>}
+      {query.isPending && !offline && (
+        <View style={layout.grid} accessibilityLabel="Loading designs">
+          {[0, 1, 2, 3].map((i) => (
+            <View key={i} style={[layout.half, s.card]}>
+              <View style={[layout.square, { backgroundColor: t.panel }]} />
+              <View style={[s.placeholder, { backgroundColor: t.panel }]} />
+            </View>
+          ))}
+        </View>
+      )}
+      {query.error && !offline && (
         <>
           <Copy variant="error">{query.error.message}</Copy>
           <Button kind="outline" title="Retry" onPress={() => void query.refetch()} />
@@ -86,7 +99,7 @@ function Library({ favorites }: { favorites: boolean }) {
             style={[layout.half, s.card]}
             onPress={() => select(d.id)}
           >
-            <PrivateImage design={d} />
+            <PrivateImage design={d} thumbnail />
             {(d.id === first || d.favorite) && (
               <View style={s.badge}>
                 {d.id === first ? (
@@ -138,6 +151,7 @@ export function Favourites() {
   )
 }
 const s = StyleSheet.create({
+  placeholder: { height: 14, width: '75%', borderRadius: 5 },
   card: { gap: 6 },
   badge: {
     position: 'absolute',

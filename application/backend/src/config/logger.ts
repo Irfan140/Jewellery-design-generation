@@ -21,6 +21,8 @@ export function requestLogger(logger: pino.Logger) {
       res.setHeader('X-Request-Id', id)
       return id
     },
+    customLogLevel: (_req, res, err) =>
+      err || res.statusCode >= 500 ? 'error' : res.statusCode === 429 ? 'warn' : 'info',
     wrapSerializers: false,
     serializers: {
       req: (req) => ({ id: req.id, method: req.method, path: req.url?.split('?')[0] }),

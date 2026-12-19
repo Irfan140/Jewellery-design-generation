@@ -1,3 +1,5 @@
+import { readiness, inferenceProbe } from './src/services/readiness.service'
+import { r2 } from './src/services/storage.service'
 import { liveBudget } from './src/repositories/usage.repository'
 import { createServer } from 'node:http'
 import { PrismaPg } from '@prisma/adapter-pg'
@@ -14,12 +16,26 @@ const env = readEnv()
 const logger = createLogger(env)
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) })
 const auth = createAuth(db, env)
+const store = r2(env)
+const ready = readiness(
+  {
+    database: () => db.$queryRaw`SELECT 1`,
+    inference: inferenceProbe(env),
+    ...(store ? { storage: store.check } : {}),
+  },
+  (failed) => logger.error({ failed }, 'Dependency check failed'),
+)
 const designs = designService(
   designRepository(db),
   inferenceService(env),
-  env.INFERENCE_MODE === 'live' ? liveBudget(db, env.LIVE_DAILY_LIMIT) : undefined,
+  env.INFERENCE_MODE === 'live'
+    ? liveBudget(db, env.LIVE_DAILY_LIMIT, env.LIVE_USER_DAILY_LIMIT)
+    : undefined,
+  store,
+  (failed) =>
+    logger.error({ failed }, failed ? 'R2 deletions deferred' : 'Image cleanup query failed'),
 )
-const app = createApp(env, logger, auth, designs)
+const app = createApp(env, logger, auth, designs, ready)
 try {
   await db.$queryRaw`SELECT 1`
   await auth.$context
@@ -32,11 +48,14 @@ try {
     process.exit(1)
   })
   server.listen(env.PORT)
-  const stop = () =>
+  const stopCleanup = designs.startCleanup()
+  const stop = () => {
+    stopCleanup()
     server.close(async () => {
       await db.$disconnect()
       process.exit(0)
     })
+  }
   process.once('SIGINT', stop)
   process.once('SIGTERM', stop)
 } catch {

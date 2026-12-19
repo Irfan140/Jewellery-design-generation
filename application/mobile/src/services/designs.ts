@@ -43,10 +43,13 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
     })
     if (!result.ok) {
       if (result.status === 401) auth.$store.notify('$sessionSignal')
-      if (result.status === 429 && (await result.json().catch(() => null))?.error === 'DAILY_LIMIT')
-        throw new Error(
-          'The daily generation limit has been reached. Try again after midnight UTC.',
-        )
+      if (result.status === 429) {
+        const code = (await result.json().catch(() => null))?.error
+        if (code === 'USER_DAILY_LIMIT')
+          throw new Error('You’ve reached your daily design limit. Try again after midnight UTC.')
+        if (code === 'DAILY_LIMIT')
+          throw new Error('The studio has reached its daily limit. Try again after midnight UTC.')
+      }
       throw new Error(messages[result.status] || 'Request failed. Please try again.')
     }
     return result.status === 204 ? (undefined as T) : await result.json()

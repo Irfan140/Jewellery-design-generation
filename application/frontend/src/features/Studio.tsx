@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
-import { Sparkles, SlidersHorizontal, LoaderCircle, ArrowUpRight } from 'lucide-react'
+import { useQueryClient, useMutation, useMutationState, useQuery } from '@tanstack/react-query'
+import { Sparkles, SlidersHorizontal, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
 import gallery from '../../../shared/gallery.json'
-import { buildPrompt, defaults, options } from '../../../shared/studio'
+import { generationStatus, variation, buildPrompt, defaults, options, type Choices } from '../../../shared/studio'
 import { request, type Design, type Settings } from '../lib/api'
 import { Button } from '../components/ui'
 import { DesignView } from './Library'
@@ -34,11 +34,39 @@ export function Studio() {
     />
   )
 }
+function Progress({ started }: { started: number }) {
+  const [now, tick] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => tick(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const { elapsed, message } = generationStatus(started, now)
+  return (
+    <div className="stack text-center w-full">
+      <div className="generation-skeleton motion-safe:animate-pulse">
+        <img src="/mark.svg" width="64" alt="" />
+      </div>
+      <h3>Creating your earrings…</h3>
+      <span role="timer" className="tabular-nums">{elapsed}</span>
+      <p role="status">{message}</p>
+      <Link className="textlink self-center" to="/history">Continue in background <ArrowUpRight /></Link>
+    </div>
+  )
+}
+
 function Editor({ initial }: { initial: Settings }) {
   const cache = useQueryClient()
   const [prompt, set] = useState(initial.prompt)
+  const [choices, choose] = useState<Choices>({})
+  const text = buildPrompt(prompt, choices)
   const [example, cycle] = useState(0)
+  const [started] = useMutationState({
+    filters: { mutationKey: ['generate-design'], status: 'pending' },
+    select: (mutation) => mutation.state.submittedAt,
+  })
   const generate = useMutation({
+    mutationKey: ['generate-design'],
+    retry: false,
     mutationFn: (settings: Settings) => request<Design>('', 'POST', settings),
     onSuccess: (d) => {
       void cache.invalidateQueries({ queryKey: ['designs'] })
@@ -46,15 +74,11 @@ function Editor({ initial }: { initial: Settings }) {
       toast.success('Your design is ready')
     },
   })
+  const busy = generate.isPending || started !== undefined
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const values = new FormData(e.currentTarget)
-    const text = buildPrompt(prompt, {
-      Style: String(values.get('Style') ?? ''),
-      Metal: String(values.get('Metal') ?? ''),
-      Stone: String(values.get('Stone') ?? ''),
-    })
-    if (!prompt.trim() || generate.isPending) return
+    if (!prompt.trim() || busy) return
     if (text.length > 500)
       return toast.error(
         'Shorten your prompt. The description and options together must fit 500 characters.',
@@ -99,7 +123,7 @@ function Editor({ initial }: { initial: Settings }) {
             {Object.entries(options).map(([key, list]) => (
               <label key={key}>
                 {key}
-                <select name={key}>
+                <select name={key} onChange={(e) => choose({ ...choices, [key]: e.target.value })}>
                   <option value="">Any</option>
                   {list.map((x) => (
                     <option key={x}>{x}</option>
@@ -108,6 +132,9 @@ function Editor({ initial }: { initial: Settings }) {
               </label>
             ))}
           </div>
+          {prompt.trim() && text !== prompt.trim() && (
+            <p className="meta"><strong>Generation prompt</strong> · {text}</p>
+          )}
           <details>
             <summary>
               <SlidersHorizontal />
@@ -147,11 +174,16 @@ function Editor({ initial }: { initial: Settings }) {
               ))}
             </div>
           </details>
-          <Button disabled={!prompt.trim() || generate.isPending}>
+          <Button disabled={!prompt.trim() || busy}>
             <Sparkles />
-            {generate.isPending ? 'Generating…' : 'Generate design'}
+            {busy ? 'Generating…' : 'Generate design'}
           </Button>
-          {generate.error && <small role="alert">{generate.error.message}</small>}
+          {!busy && generate.error && (
+            <div className="stack">
+              <small role="alert">{generate.error.message} Check History before retrying.</small>
+              <button className="textlink" type="button" onClick={() => generate.mutate(generate.variables)}>Retry generation</button>
+            </div>
+          )}
           <p>
             Each generation is saved in your{' '}
             <Link className="underline" to="/history">
@@ -160,14 +192,15 @@ function Editor({ initial }: { initial: Settings }) {
             .
           </p>
         </form>
-        <div className="canvas" aria-live="polite">
-          {generate.data ? (
-            <DesignView id={generate.data.id} />
-          ) : generate.isPending ? (
-            <div className="empty">
-              <LoaderCircle className="animate-spin" />
-              <h3>Creating your earrings…</h3>
-              <p>The first generation can take up to three minutes.</p>
+        <div className="canvas">
+          {busy ? (
+            <Progress started={started ?? generate.submittedAt} />
+          ) : generate.data ? (
+            <div className="stack">
+              <DesignView id={generate.data.id} />
+              <Button onClick={() => generate.mutate(variation(generate.data))}>
+                <Sparkles /> Generate variation
+              </Button>
             </div>
           ) : (
             <div className="empty">

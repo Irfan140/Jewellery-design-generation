@@ -167,7 +167,7 @@ export function Library({
               onClick={() => choose(d)}
             >
               <div className="relative">
-                <img loading="lazy" src={base + d.imageUrl} alt={d.prompt} />
+                <img loading="lazy" src={base + d.imageUrl + '?view=thumbnail'} alt={d.prompt} />
                 {d.favorite && (
                   <Heart className="absolute right-4 top-4 text-white" fill="currentColor" />
                 )}

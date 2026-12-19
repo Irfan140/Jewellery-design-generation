@@ -1,16 +1,18 @@
 import { Fragment, useState, type PropsWithChildren } from 'react'
-import { View } from 'react-native'
+import { Modal, StyleSheet, View } from 'react-native'
 import { useLocalSearchParams, usePathname } from 'expo-router'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { LogOut } from 'lucide-react-native'
+import { LogOut, X, LockKeyhole } from 'lucide-react-native'
 import { auth, base } from '@/lib/auth'
-import { Button, Copy, layout, Page } from '@/components/ui'
+import { Button, IconButton, Copy, layout, Page } from '@/components/ui'
+import { GoogleIcon } from '@/components/GoogleIcon'
+import { useTheme } from '@/theme'
 import { Field } from '@/components/Field'
 
 import { signInGoogle, clearGoogleAccount } from '@/lib/google'
 
-function Login({ back }: { back: boolean }) {
+function Login({ close }: { close: () => void }) {
   const [register, toggle] = useState(false)
   const [googleBusy, wait] = useState(false)
   const pathname = usePathname()
@@ -56,7 +58,7 @@ function Login({ back }: { back: boolean }) {
     }
   }
   return (
-    <Page back={back}>
+    <Page action={<IconButton icon={X} label="Close sign in" onPress={close} />}>
       <View style={layout.stack}>
         <Copy variant="label">Your workspace</Copy>
         <Copy variant="title">{register ? 'Create an account' : 'Welcome back'}</Copy>
@@ -121,7 +123,8 @@ function Login({ back }: { back: boolean }) {
         />
         <Button
           disabled={busy}
-          title={googleBusy ? 'Connecting…' : 'Continue with Google'}
+          icon={GoogleIcon}
+          title={googleBusy ? 'Connecting…' : 'Sign in with Google'}
           kind="outline"
           onPress={google}
         />
@@ -138,6 +141,68 @@ function Login({ back }: { back: boolean }) {
     </Page>
   )
 }
+
+function SignedOut({ back }: { back: boolean }) {
+  const [open, setOpen] = useState(false)
+  const path = usePathname()
+  const theme = useTheme()
+  const message =
+    path === '/studio'
+      ? 'Sign in to create and save your own designs.'
+      : path === '/history'
+        ? 'Sign in to revisit your designs and favourites.'
+        : path === '/profile'
+          ? 'Sign in to view your profile and manage your account.'
+          : 'Sign in to view your saved designs.'
+  const close = () => setOpen(false)
+  return (
+    <>
+      <Page back={back}>
+        <View style={styles.prompt}>
+          <View style={[styles.lock, { borderColor: theme.line }]}>
+            <LockKeyhole size={26} color={theme.gold} />
+          </View>
+          <Copy variant="title" style={styles.center}>
+            You’re signed out
+          </Copy>
+          <Copy variant="meta" style={styles.center}>
+            {message}
+          </Copy>
+          <View style={styles.action}>
+            <Button title="Sign in" onPress={() => setOpen(true)} />
+          </View>
+        </View>
+      </Page>
+      {open && (
+        <Modal animationType="slide" onRequestClose={close}>
+          <Login close={close} />
+        </Modal>
+      )}
+    </>
+  )
+}
+
+const styles = StyleSheet.create({
+  prompt: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 360,
+    paddingTop: 64,
+    gap: 12,
+  },
+  lock: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  center: { textAlign: 'center' },
+  action: { width: '100%', marginTop: 12 },
+})
 
 export function Private({ children, back = false }: PropsWithChildren<{ back?: boolean }>) {
   const { data, isPending, error, refetch } = auth.useSession()
@@ -160,7 +225,7 @@ export function Private({ children, back = false }: PropsWithChildren<{ back?: b
         <Button title="Try again" onPress={() => void refetch()} />
       </Page>
     )
-  return data ? <Fragment key={data.user.id}>{children}</Fragment> : <Login back={back} />
+  return data ? <Fragment key={data.user.id}>{children}</Fragment> : <SignedOut back={back} />
 }
 
 function Account() {

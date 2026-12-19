@@ -1,3 +1,4 @@
+import { rateLimit } from 'express-rate-limit'
 import express from 'express'
 import helmet from 'helmet'
 import { toNodeHandler } from 'better-auth/node'
@@ -10,15 +11,39 @@ import { designRoutes } from './routes/design.routes'
 import { allowFrontend } from './middleware/origin.middleware'
 import { errorHandler } from './middleware/error.middleware'
 
-export function createApp(env: Env, logger: Logger, auth: Auth, designs: DesignService) {
+export function createApp(
+  env: Env,
+  logger: Logger,
+  auth: Auth,
+  designs: DesignService,
+  ready: () => Promise<boolean>,
+) {
   const app = express()
   app.disable('x-powered-by')
+  if (env.TRUST_LOCAL_PROXY === 'true') app.set('trust proxy', 'loopback')
   app.use(requestLogger(logger))
   app.use(helmet({ strictTransportSecurity: env.NODE_ENV === 'production' }))
   app.use(allowFrontend(env))
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' })
   })
+  app.get('/ready', async (_req, res) => {
+    const ok = await ready()
+    res
+      .set('Cache-Control', 'no-store')
+      .status(ok ? 200 : 503)
+      .json({ status: ok ? 'ready' : 'unavailable' })
+  })
+  app.post(
+    ['/api/auth/sign-in/*method', '/api/auth/sign-up/*method'],
+    rateLimit({
+      windowMs: 60_000,
+      limit: 10,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      message: { code: 'AUTH_LIMIT', message: 'Too many sign-in attempts. Try again in a minute.' },
+    }),
+  )
   // Better Auth reads the original request stream, before Express parses JSON.
   app.all(
     '/api/auth/*splat',

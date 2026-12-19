@@ -27,10 +27,18 @@ export function designController(service: DesignService) {
     },
     async image(req: Request, res: Response) {
       const { id } = idSchema.parse(req.params)
-      const { download } = imageSchema.parse(req.query)
-      const png = await service.image(res.locals.userId, id)
+      const { download, view, direct } = imageSchema.parse(req.query)
+      const small = view === 'thumbnail'
+      const png = await service.image(res.locals.userId, id, small, !!direct)
+      if (typeof png === 'string') {
+        res.set('Referrer-Policy', 'no-referrer').redirect(302, png)
+        return
+      }
       if (download) res.attachment('jdg-' + id + '.png')
-      res.set('Cross-Origin-Resource-Policy', 'cross-origin').type('png').send(Buffer.from(png))
+      res
+        .set('Cross-Origin-Resource-Policy', 'cross-origin')
+        .type(small ? 'webp' : 'png')
+        .send(Buffer.from(png))
     },
     async favorite(req: Request, res: Response) {
       await service.favorite(

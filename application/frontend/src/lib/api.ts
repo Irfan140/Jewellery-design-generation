@@ -32,8 +32,13 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
     if (r.status === 401) {
       location.replace('/login')
     }
-    if (r.status === 429 && (await r.json().catch(() => null))?.error === 'DAILY_LIMIT')
-      throw Error('The studio has reached its daily limit. Try again after midnight UTC.')
+    if (r.status === 429) {
+      const code = (await r.json().catch(() => null))?.error
+      if (code === 'USER_DAILY_LIMIT')
+        throw new Error('You’ve reached your daily design limit. Try again after midnight UTC.')
+      if (code === 'DAILY_LIMIT')
+        throw new Error('The studio has reached its daily limit. Try again after midnight UTC.')
+    }
     throw Error(messages[r.status] || 'Request failed. Please try again.')
   }
   return r.status === 204 ? (undefined as T) : await r.json()
