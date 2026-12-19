@@ -59,6 +59,7 @@ function Editor() {
   const text = buildPrompt(prompt, choices)
   const [example, cycle] = useState(0)
   const busy = generate.isPending
+  const current = generate.variables?.sourceKey === draft.sourceKey
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!prompt.trim() || busy) return
@@ -66,14 +67,15 @@ function Editor() {
       return toast.error(
         'Shorten your prompt. The description and options together must fit 500 characters.',
       )
-    generate.mutate({
+    const settings = {
       prompt: text,
       negativePrompt: draft.negativePrompt,
       strength: Number(draft.strength),
       steps: Number(draft.steps),
       guidanceScale: Number(draft.guidanceScale),
       seed: draft.seed ? Number(draft.seed) : undefined,
-    })
+    }
+    generate.mutate({ settings, sourceKey: draft.sourceKey })
   }
   return (
     <section className="wrap blockSpace">
@@ -165,7 +167,7 @@ function Editor() {
             <Sparkles />
             {busy ? 'Generating…' : 'Generate design'}
           </Button>
-          {!busy && generate.error && (
+          {current && generate.error && (
             <div className="stack">
               <small role="alert">{generate.error.message} Check History before retrying.</small>
               <button className="textlink" type="button" onClick={() => generate.mutate(generate.variables)}>Retry generation</button>
@@ -181,11 +183,13 @@ function Editor() {
         </form>
         <div className="canvas">
           {busy ? (
-            <Progress started={generate.submittedAt} />
-          ) : generate.data ? (
+            current ? <Progress started={generate.submittedAt} /> : (
+              <p role="status">Your previous design is still generating. It will appear in History.</p>
+            )
+          ) : current && generate.data ? (
             <div className="stack">
               <DesignView id={generate.data.id} />
-              <Button onClick={() => generate.mutate(variation(generate.data))}>
+              <Button onClick={() => generate.mutate({ settings: variation(generate.data), sourceKey: draft.sourceKey })}>
                 <Sparkles /> Generate variation
               </Button>
             </div>

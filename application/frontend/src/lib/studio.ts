@@ -23,7 +23,8 @@ export function useStudioWorkspace() {
   const [draft, setDraft] = useState(() => createDraft())
   const generate = useMutation({
     retry: false,
-    mutationFn: (settings: Settings) => request<Design>('', 'POST', settings),
+    mutationFn: ({ settings }: { settings: Settings; sourceKey: string }) =>
+      request<Design>('', 'POST', settings),
     onSuccess: (design) => {
       void cache.invalidateQueries({ queryKey: ['designs'] })
       cache.setQueryData(['designs', design.id], design)
