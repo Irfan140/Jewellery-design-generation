@@ -10,7 +10,7 @@ export interface ObjectStore {
   sign(key: string): string
 }
 
-export function r2(env: Env): ObjectStore | undefined {
+export function r2(env: Env): (ObjectStore & { check(): Promise<void> }) | undefined {
   if (env.IMAGE_STORAGE !== 'r2') return
   const bucket = new Bun.S3Client({
     endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
@@ -20,6 +20,9 @@ export function r2(env: Env): ObjectStore | undefined {
     secretAccessKey: env.R2_SECRET_ACCESS_KEY,
   })
   return {
+    async check() {
+      await bucket.list({ prefix: 'designs/', maxKeys: 1 })
+    },
     async put(key, bytes, type) {
       await bucket.write(key, bytes, { type })
     },
@@ -42,6 +45,7 @@ async function discard(store: ObjectStore, key: string) {
   await Promise.all([store.remove(key), store.remove(key + '.webp')])
 }
 export async function upload(
+  repo: Pick<DesignRepository, 'queueUnused'>,
   store: ObjectStore,
   png: Uint8Array<ArrayBuffer>,
   thumbnail: Uint8Array<ArrayBuffer>,
@@ -59,7 +63,7 @@ export async function upload(
       throw new Error('Verification failed')
     return key
   } catch {
-    await discard(store, key).catch(() => {})
+    await discard(store, key).catch(() => repo.queueUnused(key))
     throw new ApiError(502, 'IMAGE_UPLOAD_FAILED')
   }
 }
@@ -67,7 +71,7 @@ export async function upload(
 export async function migrateNext(repo: DesignRepository, store: ObjectStore) {
   const row = await repo.nextLocal()
   if (!row?.png) return false
-  const key = await upload(store, row.png, await preview(row.png), true)
+  const key = await upload(repo, store, row.png, await preview(row.png), true)
   try {
     if (!(await repo.move(row.id, key)).count) await discard(store, key)
   } catch (error) {
@@ -77,11 +81,47 @@ export async function migrateNext(repo: DesignRepository, store: ObjectStore) {
   return true
 }
 
-export async function cleanup(repo: DesignRepository, store: ObjectStore) {
-  const pending = await repo.pending()
-  for (const { objectKey } of pending) {
-    await discard(store, objectKey)
-    await repo.cleaned(objectKey)
+// Advance beyond failed keys so a persistent error cannot block later rows.
+export function cleanupWorker(
+  repo: DesignRepository,
+  store: ObjectStore,
+  report: (failed: number) => void,
+) {
+  let after: string | undefined
+  let running: Promise<void> | undefined
+  async function batch() {
+    const rows = await repo.pending(after)
+    let failed = 0
+    for (const { objectKey } of rows) {
+      try {
+        await discard(store, objectKey)
+        await repo.cleaned(objectKey)
+      } catch {
+        failed++
+      }
+    }
+    after = rows.length === 50 ? rows.at(-1)?.objectKey : undefined
+    if (failed) report(failed)
+    return rows.length === 50
   }
-  return pending.length
+  function run() {
+    running ??= batch()
+      .then(() => {})
+      .finally(() => {
+        running = undefined
+      })
+    return running
+  }
+  return { run, batch }
+}
+
+export async function cleanup(repo: DesignRepository, store: ObjectStore) {
+  let failed = 0
+  const worker = cleanupWorker(repo, store, (n) => {
+    failed += n
+  })
+  while (await worker.batch()) {
+    // Drain one pass. Failed keys stay queued for the next invocation.
+  }
+  if (failed) throw Error('Object deletion incomplete')
 }

@@ -17,7 +17,8 @@ try {
       let count = 0
       while (await migrateNext(repo, store)) console.log('Verified and processed:', ++count)
     } else if (action === 'cleanup') {
-      while (await cleanup(repo, store)) console.log('Processed deletion batch')
+      await cleanup(repo, store)
+      console.log('Completed deletion pass')
     } else throw Error('Expected status, migrate or cleanup')
   }
 } catch {

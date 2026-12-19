@@ -11,7 +11,13 @@ import { designRoutes } from './routes/design.routes'
 import { allowFrontend } from './middleware/origin.middleware'
 import { errorHandler } from './middleware/error.middleware'
 
-export function createApp(env: Env, logger: Logger, auth: Auth, designs: DesignService) {
+export function createApp(
+  env: Env,
+  logger: Logger,
+  auth: Auth,
+  designs: DesignService,
+  ready: () => Promise<boolean>,
+) {
   const app = express()
   app.disable('x-powered-by')
   if (env.TRUST_LOCAL_PROXY === 'true') app.set('trust proxy', 'loopback')
@@ -20,6 +26,13 @@ export function createApp(env: Env, logger: Logger, auth: Auth, designs: DesignS
   app.use(allowFrontend(env))
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' })
+  })
+  app.get('/ready', async (_req, res) => {
+    const ok = await ready()
+    res
+      .set('Cache-Control', 'no-store')
+      .status(ok ? 200 : 503)
+      .json({ status: ok ? 'ready' : 'unavailable' })
   })
   app.post(
     ['/api/auth/sign-in/*method', '/api/auth/sign-up/*method'],

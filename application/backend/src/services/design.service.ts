@@ -1,7 +1,7 @@
 import { ApiError } from '../lib/error'
 import { presentDesign, type CreateDesign, type DesignQuery } from '../models/design.model'
 import type { DesignRepository } from '../repositories/design.repository'
-import { cleanup, preview, upload, type ObjectStore } from './storage.service'
+import { cleanupWorker, preview, upload, type ObjectStore } from './storage.service'
 import type { Generate } from './inference.service'
 
 function required<T>(row: T | null) {
@@ -14,9 +14,21 @@ export function designService(
   generate: Generate,
   reserve?: (userId: string) => Promise<void>,
   store?: ObjectStore,
+  onCleanupError: (failed: number) => void = () => {},
 ) {
+  const worker = store && cleanupWorker(repo, store, onCleanupError)
+  const drain = async () => {
+    await worker?.run().catch(() => onCleanupError(0))
+  }
   const active = new Set<string>()
   return {
+    startCleanup(intervalMs = 60_000) {
+      if (!worker) return () => {}
+      void drain()
+      const timer = setInterval(() => void drain(), intervalMs)
+      timer.unref()
+      return () => clearInterval(timer)
+    },
     async create(userId: string, input: CreateDesign) {
       if (active.has(userId)) throw new ApiError(409, 'GENERATION_IN_PROGRESS')
       active.add(userId)
@@ -25,7 +37,7 @@ export function designService(
         const { png, ...result } = await generate(input)
         const thumbnail = await preview(png)
         const image = store
-          ? { objectKey: await upload(store, png, thumbnail), png: null, thumbnail: null }
+          ? { objectKey: await upload(repo, store, png, thumbnail), png: null, thumbnail: null }
           : { objectKey: null, png, thumbnail }
         try {
           return presentDesign(await repo.create({ ...input, ...result, ...image, userId }))
@@ -72,7 +84,7 @@ export function designService(
     },
     async remove(userId: string, id: string) {
       if (!(await repo.remove(userId, id)).count) throw new ApiError(404, 'DESIGN_NOT_FOUND')
-      if (store) await cleanup(repo, store).catch(() => {})
+      await drain()
     },
   }
 }

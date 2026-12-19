@@ -15,6 +15,7 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
     return
   }
   if (err instanceof ApiError) {
+    if (err.status >= 500) req.log.error({ code: err.code }, 'Service failure')
     res.status(err.status).json({ error: err.code })
     return
   }

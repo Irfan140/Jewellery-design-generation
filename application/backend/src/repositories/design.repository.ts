@@ -41,7 +41,12 @@ export function designRepository(db: PrismaClient) {
         await db.imageCleanup.upsert({ where: { objectKey }, create: { objectKey }, update: {} })
     },
     countLocal: () => db.design.count({ where: { objectKey: null } }),
-    pending: () => db.imageCleanup.findMany({ take: 50 }),
+    pending: (after?: string) =>
+      db.imageCleanup.findMany({
+        where: after ? { objectKey: { gt: after } } : {},
+        orderBy: { objectKey: 'asc' },
+        take: 50,
+      }),
     cleaned: (objectKey: string) => db.imageCleanup.deleteMany({ where: { objectKey } }),
     favorite: (userId: string, id: string, favorite: boolean) =>
       db.design.updateMany({ where: { userId, id }, data: { favorite } }),
