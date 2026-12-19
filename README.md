@@ -10,6 +10,8 @@
 | --- | --- |
 | [training](training/README.md) | Training, tuning, evaluation scripts, tests and Kaggle notebooks |
 | `application/frontend/` | [JDG design studio](application/frontend/README.md) built with React, TypeScript, Vite and Tailwind CSS |
+| `application/mobile/` | [JDG for Android and iOS](application/mobile/README.md) built with Expo SDK 55, React Native and StyleSheet |
+| `application/shared/` | Shared gallery prompts, seeds, design types and studio options |
 | `application/backend/` | [Bun and Express API](application/backend/README.md) with Better Auth and PostgreSQL via Prisma |
 | [application/inference](application/inference/README.md) | FastAPI mock and live inference, with Modal deployment configuration |
 | `data/` | Local datasets, adapters and evaluation archives, excluded from Git |
@@ -47,6 +49,24 @@ Wait for **JDG ready**, then visit [localhost:5173](http://localhost:5173). Expr
 Press Ctrl+C before switching modes. PostgreSQL stays running. To stop it separately, run `docker compose --env-file .env.development stop postgres` from `application/backend`. The launcher leaves saved .env.development files unchanged. It starts Compose, generates Prisma Client and applies pending migrations to the local ringfir database on port 5433.
 
 For a port conflict, stop the conflicting server or run `JDG_PORT_OFFSET=231 bun run dev` for ports 5404 (web), 4331 (API) and 8231 (mock). Use email login with alternate ports unless you have also registered the alternate Google callback. Use a separate browser profile if running alongside another instance because localhost cookies span ports.
+
+## Run the mobile app
+
+After completing local setup, leave `bun run dev` running for mock inference.
+The web and mobile clients share Express accounts, design history and favourites.
+For an Android device with USB debugging enabled, install the Android SDK and
+JDK, then run the following from the repository root in a second terminal.
+
+```sh
+cd application/mobile
+bun install --frozen-lockfile
+adb reverse tcp:4100 tcp:4100
+bun run android
+```
+
+The first run builds a development client and starts Metro. See the
+[mobile guide](application/mobile/README.md) for iOS, Google sign-in and
+testing on a different network.
 
 ## Research workflow
 
