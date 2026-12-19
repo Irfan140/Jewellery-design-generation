@@ -232,3 +232,37 @@ test('rejects overlapping generation and releases user lock after failure', asyn
   await expect(first).rejects.toThrow('cancelled')
   await expect(service.create('same', input)).rejects.toThrow('cancelled')
 })
+
+test('native session accepts the JDG scheme and rejects unrelated origins', async () => {
+  const auth = createAuth(pg.db, {
+    ...env,
+    GOOGLE_CLIENT_ID: 'test-client',
+    GOOGLE_CLIENT_SECRET: 'test-secret',
+  })
+  const signup = await auth.api.signUpEmail({
+    body: { name: 'Mobile', email: 'mobile@example.com', password: 'Example-test-12345' },
+    asResponse: true,
+  })
+  const cookie = signup.headers.getSetCookie()[0]!.split(';')[0]!
+  const send = (path: string, origin: string, body: object, browserOrigin?: string) =>
+    auth.handler(
+      new Request(env.BETTER_AUTH_URL + '/api/auth/' + path, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'expo-origin': origin,
+          ...(browserOrigin ? { origin: browserOrigin } : {}),
+          cookie,
+        },
+        body: JSON.stringify(body),
+      }),
+    )
+  const social = (callbackURL: string) =>
+    send('sign-in/social', 'jdgstudio://', { provider: 'google', callbackURL })
+  expect((await social('anotherapp://login')).status).toBe(403)
+  expect((await social('jdgstudio://login')).status).toBe(200)
+  expect((await send('sign-out', 'anotherapp://', {})).status).toBe(403)
+  expect((await send('sign-out', 'jdgstudio://', {}, 'https://untrusted.example')).status).toBe(403)
+  expect((await send('sign-out', 'jdgstudio://', {})).status).toBe(200)
+  expect(await auth.api.getSession({ headers: new Headers({ cookie }) })).toBeNull()
+})

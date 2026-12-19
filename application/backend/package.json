@@ -20,6 +20,7 @@
     "check": "bun run typecheck && bun run lint && bun run format:check && bun test"
   },
   "dependencies": {
+    "@better-auth/expo": "1.7.7",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
     "better-auth": "1.7.7",
