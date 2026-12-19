@@ -1,3 +1,4 @@
+import type { DesignPage } from '@/lib/library'
 import { Platform } from 'react-native'
 import { z } from 'zod'
 import { auth, base } from '@/lib/auth'
@@ -61,9 +62,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 
 export const designs = {
   list: (page: number, favorites: boolean) =>
-    request<{ items: Design[]; hasMore: boolean }>(
-      '?limit=12&page=' + page + (favorites ? '&favorite=true' : ''),
-    ),
+    request<DesignPage>('?limit=12&page=' + page + (favorites ? '&favorite=true' : '')),
   remove: (id: string) => request<void>(designPath(id), 'DELETE'),
   favorite: (id: string, favorite: boolean) => request<void>(designPath(id), 'PATCH', { favorite }),
   create: (settings: Settings) => request<Design>('', 'POST', settings),

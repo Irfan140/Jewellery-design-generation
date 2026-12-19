@@ -1,3 +1,4 @@
+import { forgetDesign } from '@/lib/library'
 import { Zoom } from '@/components/Zoom'
 import { ExportButtons } from '@/components/ExportButtons'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -20,10 +21,9 @@ function Details({ id }: { id: string }) {
   const update = useMutation({
     mutationFn: (action: 'delete' | 'favorite') =>
       action === 'delete' ? designs.remove(id) : designs.favorite(id, !data?.favorite),
-    onSuccess: (_, action) => {
-      void cache.invalidateQueries({ queryKey: ['library'] })
+    onSuccess: async (_, action) => {
       if (action === 'delete') {
-        cache.setQueryData(['design', id], null)
+        await forgetDesign(cache, id)
         router.dismissTo('/history')
       } else {
         cache.setQueryData<Design>(
@@ -32,6 +32,7 @@ function Details({ id }: { id: string }) {
         )
         void selectionAsync().catch(() => {})
       }
+      void cache.invalidateQueries({ queryKey: ['library'] })
     },
   })
   if (!data)
