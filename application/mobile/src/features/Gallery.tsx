@@ -81,6 +81,11 @@ export function Home() {
   return (
     <Page>
       <Campaigns />
+      <Button
+        title="Start designing"
+        icon={ArrowRight}
+        onPress={() => router.navigate('/studio')}
+      />
       <View style={layout.row}>
         <Copy variant="subtitle">Featured designs</Copy>
         <Button

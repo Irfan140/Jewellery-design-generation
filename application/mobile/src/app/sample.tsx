@@ -1,6 +1,6 @@
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
-import { Page, Copy, layout } from '@/components/ui'
+import { Button, Page, Copy, layout } from '@/components/ui'
 import { samples } from '@/lib/art'
 
 export default function Sample() {
@@ -18,6 +18,10 @@ export default function Sample() {
       <Copy variant="title">{item.name}</Copy>
       <Copy>{item.prompt}</Copy>
       <Copy variant="meta">JDG collection · Seed {item.seed}</Copy>
+      <Button
+        title="Try this design"
+        onPress={() => router.navigate({ pathname: '/studio', params: { sample: index } })}
+      />
     </Page>
   )
 }

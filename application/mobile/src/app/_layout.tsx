@@ -1,3 +1,4 @@
+import { Workspace } from '@/components/Workspace'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { Stack } from 'expo-router'
 import { useFonts } from 'expo-font'
@@ -19,7 +20,9 @@ export default function Root() {
   return (
     <GestureHandlerRootView style={layout.grow}>
       <ThemeProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <Workspace>
+          <Stack screenOptions={{ headerShown: false }} />
+        </Workspace>
       </ThemeProvider>
     </GestureHandlerRootView>
   )
