@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { migrateNext, r2, type ObjectStore } from '../src/services/storage.service'
+import { cleanup, migrateNext, r2, type ObjectStore } from '../src/services/storage.service'
 import { liveBudget } from '../src/repositories/usage.repository'
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { database } from './postgres'
@@ -333,6 +333,17 @@ test('private originals, thumbnails, migration verification and deletion retries
   const created = await remote.create(userId, input)
   expect(created).not.toHaveProperty('objectKey')
   expect(objects.size).toBe(4)
+  expect(await pg.db.imageUpload.count()).toBe(0)
+  // A failed foreign key check must roll back the upload claim.
+  await expect(remote.create('nonexistent-user', input)).rejects.toThrow()
+  expect(await pg.db.imageUpload.count()).toBe(1)
+  await cleanup(repo, store)
+  expect(objects.size).toBe(6)
+  await pg.db.imageUpload.updateMany({ data: { createdAt: new Date(0) } })
+  await cleanup(repo, store)
+  expect(await pg.db.imageUpload.count()).toBe(0)
+  expect(objects.size).toBe(4)
+  expect(await remote.image(userId, created.id)).toEqual(png)
   await expect(remote.image('other', saved.id, true, true)).rejects.toThrow('DESIGN_NOT_FOUND')
   expect(await remote.image(userId, saved.id, true, true)).toEndWith('.webp')
   expect(await remote.image(userId, saved.id, true)).toEqual(thumb)

@@ -5,7 +5,22 @@ const omit = { png: true, thumbnail: true, objectKey: true, userId: true } as co
 
 export function designRepository(db: PrismaClient) {
   return {
-    create: (data: NewDesign) => db.design.create({ data, omit }),
+    beginUpload: async (objectKey: string) => {
+      await db.imageUpload.create({ data: { objectKey } })
+    },
+    cancelUpload: async (objectKey: string) => {
+      await db.imageUpload.delete({ where: { objectKey } })
+    },
+    // Claim the upload in the same transaction as the design. If cleanup
+    // claimed it first, delete throws and the design cannot reference it.
+    async create(data: NewDesign) {
+      if (!data.objectKey) return db.design.create({ data, omit })
+      const [, design] = await db.$transaction([
+        db.imageUpload.delete({ where: { objectKey: data.objectKey } }),
+        db.design.create({ data, omit }),
+      ])
+      return design
+    },
     list: (userId: string, { favorite, page, limit }: DesignQuery) =>
       db.design.findMany({
         where: { userId, favorite },
@@ -30,15 +45,23 @@ export function designRepository(db: PrismaClient) {
         orderBy: { id: 'asc' },
         select: { id: true, png: true },
       }),
-    move: (id: string, objectKey: string) =>
-      db.design.updateMany({
-        where: { id, objectKey: null },
-        data: { objectKey, png: null, thumbnail: null },
-      }),
-    async queueUnused(objectKey: string) {
-      // A write may have committed even if its response was lost.
-      if (!(await db.design.findUnique({ where: { objectKey }, select: { id: true } })))
-        await db.imageCleanup.upsert({ where: { objectKey }, create: { objectKey }, update: {} })
+    async move(id: string, objectKey: string) {
+      await db.$transaction([
+        db.imageUpload.delete({ where: { objectKey } }),
+        db.design.update({
+          where: { id, AND: { objectKey: null } },
+          data: { objectKey, png: null, thumbnail: null },
+        }),
+      ])
+    },
+    async recoverUploads() {
+      await db.$executeRaw`WITH expired AS (
+        DELETE FROM image_upload
+        WHERE "createdAt" < CURRENT_TIMESTAMP - INTERVAL '1 hour'
+        RETURNING "objectKey"
+      )
+      INSERT INTO image_cleanup ("objectKey")
+      SELECT "objectKey" FROM expired ON CONFLICT DO NOTHING`
     },
     countLocal: () => db.design.count({ where: { objectKey: null } }),
     pending: (after?: string) =>

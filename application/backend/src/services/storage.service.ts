@@ -45,13 +45,14 @@ async function discard(store: ObjectStore, key: string) {
   await Promise.all([store.remove(key), store.remove(key + '.webp')])
 }
 export async function upload(
-  repo: Pick<DesignRepository, 'queueUnused'>,
+  repo: Pick<DesignRepository, 'beginUpload' | 'cancelUpload'>,
   store: ObjectStore,
   png: Uint8Array<ArrayBuffer>,
   thumbnail: Uint8Array<ArrayBuffer>,
   verify = false,
 ) {
   const key = 'designs/' + crypto.randomUUID() + '.png'
+  await repo.beginUpload(key)
   try {
     await store.put(key, png, 'image/png')
     await store.put(key + '.webp', thumbnail, 'image/webp')
@@ -63,7 +64,13 @@ export async function upload(
       throw new Error('Verification failed')
     return key
   } catch {
-    await discard(store, key).catch(() => repo.queueUnused(key))
+    // No design write has started. Keep the record if either removal fails.
+    try {
+      await discard(store, key)
+      await repo.cancelUpload(key)
+    } catch {
+      // Recovery will retry both objects after the grace period.
+    }
     throw new ApiError(502, 'IMAGE_UPLOAD_FAILED')
   }
 }
@@ -72,12 +79,7 @@ export async function migrateNext(repo: DesignRepository, store: ObjectStore) {
   const row = await repo.nextLocal()
   if (!row?.png) return false
   const key = await upload(repo, store, row.png, await preview(row.png), true)
-  try {
-    if (!(await repo.move(row.id, key)).count) await discard(store, key)
-  } catch (error) {
-    await repo.queueUnused(key).catch(() => {})
-    throw error
-  }
+  await repo.move(row.id, key)
   return true
 }
 
@@ -88,8 +90,9 @@ export function cleanupWorker(
   report: (failed: number) => void,
 ) {
   let after: string | undefined
-  let running: Promise<void> | undefined
+  let running: Promise<boolean> | undefined
   async function batch() {
+    if (!after) await repo.recoverUploads()
     const rows = await repo.pending(after)
     let failed = 0
     for (const { objectKey } of rows) {
@@ -105,11 +108,9 @@ export function cleanupWorker(
     return rows.length === 50
   }
   function run() {
-    running ??= batch()
-      .then(() => {})
-      .finally(() => {
-        running = undefined
-      })
+    running ??= batch().finally(() => {
+      running = undefined
+    })
     return running
   }
   return { run, batch }

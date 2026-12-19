@@ -31,6 +31,7 @@ test('cleanup deduplicates overlapping runs, advances past failed keys and retri
   const keys = new Set(Array.from({ length: 51 }, (_, i) => String(i + 100)))
   let calls = 0
   const repo = {
+    recoverUploads: async () => {},
     pending: async (after?: string) => {
       calls++
       return Array.from(keys)
@@ -70,6 +71,7 @@ test('failed cleanup of a partial upload is persisted for retry', async () => {
     sign: () => '',
     read: async () => new Uint8Array(),
     async put(key: string) {
+      expect(pending).toHaveLength(1)
       if (key.endsWith('.webp')) throw Error('offline')
     },
     async remove() {
@@ -77,7 +79,10 @@ test('failed cleanup of a partial upload is persisted for retry', async () => {
     },
   }
   const repo = {
-    async queueUnused(key: string) {
+    async cancelUpload() {
+      pending.pop()
+    },
+    async beginUpload(key: string) {
       pending.push(key)
     },
   }
