@@ -1,0 +1,26 @@
+name: Publish JDG release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release and extract notes
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "$(jq -r .latest_application_release.ref versions.json)" = "$GITHUB_REF"
+          awk -v tag="$GITHUB_REF_NAME" '/^## / { if (found) exit; found = ($2 == tag); next } found { print }' CHANGELOG.md > notes.md
+          grep -q '^-' notes.md
+      - name: Publish existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "JDG $GITHUB_REF_NAME" --notes-file notes.md

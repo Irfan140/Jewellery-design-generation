@@ -1,5 +1,14 @@
 # JDG changelog
 
+## v1.2.0 — 2026-12-19
+
+- Launched the [web studio](https://jdg.irfan.bond) on Vercel with an Express API on AWS Lightsail behind Caddy. Direct links and sign-in redirects now resolve through React Router.
+- Added an Expo SDK 55 mobile client with native Google sign-in, shared gallery and studio settings, and development, preview and production build profiles.
+- Added prompt previews, generation progress, retry and variation controls on web and mobile. Live generation now has per-account and studio-wide daily limits.
+- Added private Cloudflare R2 storage, WebP previews and cleanup retries. Production uses Neon PostgreSQL for application data. Existing PostgreSQL images remain supported.
+- Automated Docker Hub publishing and VPS deployment with migration checks, readiness checks and application image rollback. Back up the database before schema changes. Image rollback leaves migrations in place.
+- Kept the [LoRA adapter at v1.0.0](https://huggingface.co/Irfan140/JDG-SD15-LoRA/tree/v1.0.0) with the same 1,200-step weights and checksum.
+
 ## v1.1.0 — 2026-12-17
 
 - Modal now fetches the [v1.0.0 adapter](https://huggingface.co/Irfan140/JDG-SD15-LoRA/tree/v1.0.0) by commit from Hugging Face and caches it on the GPU worker's persistent volume. Deployment no longer needs a local copy of the adapter. The weights and SHA-256 digest are unchanged.

@@ -2,6 +2,8 @@
 
 **JDG** is a final-year project that uses Stable Diffusion 1.5 and a LoRA adapter to turn text descriptions into earring concepts. Start from a gallery example or write a prompt, then compare designs, save favourites and download PNGs. The images are visual concepts that require a jeweller’s review before manufacture.
 
+[Open JDG](https://jdg.irfan.bond) · [Release notes](CHANGELOG.md) · [Model v1.0.0](https://huggingface.co/Irfan140/JDG-SD15-LoRA/tree/v1.0.0)
+
 ![JDG home page with the design studio and featured earrings](report/figures/jdg-home.jpg)
 
 ## Project structure
@@ -16,6 +18,16 @@
 | [application/inference](application/inference/README.md) | FastAPI mock and live inference, with Modal deployment configuration |
 | `data/` | Local datasets, adapters and evaluation archives, excluded from Git |
 | [report](report/README.txt) | Overleaf project and historical code snapshot |
+
+## Production architecture
+
+Vercel serves the React studio at [jdg.irfan.bond](https://jdg.irfan.bond). The web and Expo clients use the Express API at `https://jdg-backend.irfan.bond`. Caddy terminates HTTPS on AWS Lightsail and forwards requests over a private Docker network to `jdg-backend:4100`.
+
+1. Express checks the Better Auth session, validates the design settings and reserves a live generation attempt against account and studio limits.
+2. Express sends the prompt and settings to FastAPI on Modal. The GPU worker loads Stable Diffusion 1.5 with the pinned Hugging Face LoRA adapter.
+3. The backend stores private images and previews in Cloudflare R2. Neon PostgreSQL stores accounts, sessions, design metadata and usage. Express checks ownership before serving saved designs.
+
+Vercel builds the web app from `main`. For backend changes on `main`, [GitHub Actions](.github/workflows/publish-backend.yml) publishes a commit-tagged Docker image. With automatic deployment enabled, the VPS applies Prisma migrations, replaces the API container and checks [readiness](https://jdg-backend.irfan.bond/ready). If startup or readiness fails, the script attempts to restore the previous image. Database migrations remain applied. See the [deployment guide](application/backend/README.md#automatic-deployment-to-lightsail) for setup and recovery. Expo builds and Modal deployments run separately.
 
 ## Run JDG locally
 
