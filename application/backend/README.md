@@ -72,3 +72,12 @@ The backend reserves an attempt just before dispatch. Failures and timeouts coun
 - When upgrading Prisma, review the dependency overrides in `package.json`, rerun dependency audits and verify client generation and migrations.
 
 Fill in the server values in the local, ignored `.env.production` file or inject them through your host. From this directory, run `NODE_ENV=production bun run db:migrate` against the production database, then `bun run start`. `bun run dev` loads `.env.development`.
+
+## Native client
+
+The Better Auth Expo plugin supports the JDG development build and release app
+schemes `jdgstudio-dev://`, `jdgstudio-prev://` and `jdgstudio://`. The mobile client uses the same users, sessions and design
+routes as the website. Browser requests still require an allowed web origin.
+Keep the Google OAuth redirect registered to the backend's
+`/api/auth/callback/google`. The phone's browser must be able to reach
+`BETTER_AUTH_URL` to complete that callback.

@@ -7,22 +7,8 @@ export const createCache = () =>
   new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   })
-export type Settings = {
-  prompt: string
-  negativePrompt: string
-  strength: number
-  guidanceScale: number
-  steps: number
-  seed?: number
-}
-export type Design = Settings & {
-  id: string
-  favorite: boolean
-  createdAt: string
-  imageUrl: string
-  mode: string
-  seed: number
-}
+import type { Design } from '../../../shared/studio'
+export type { Design, Settings } from '../../../shared/studio'
 const messages: Record<number, string> = {
   400: 'Check the prompt and settings.',
   401: 'Please sign in again.',

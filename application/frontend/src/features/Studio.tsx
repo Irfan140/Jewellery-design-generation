@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { Sparkles, SlidersHorizontal, LoaderCircle, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
-import gallery from '../lib/gallery.json'
+import gallery from '../../../shared/gallery.json'
+import { buildPrompt, defaults, options } from '../../../shared/studio'
 import { request, type Design, type Settings } from '../lib/api'
 import { Button } from '../components/ui'
 import { DesignView } from './Library'
@@ -25,12 +26,9 @@ export function Studio() {
       key={params.toString()}
       initial={
         q.data ?? {
+          ...defaults,
           prompt: sample?.prompt ?? '',
           seed: sample?.seed,
-          negativePrompt: '',
-          strength: 0.8,
-          steps: 25,
-          guidanceScale: 7,
         }
       }
     />
@@ -51,9 +49,11 @@ function Editor({ initial }: { initial: Settings }) {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const values = new FormData(e.currentTarget)
-    const text = [prompt.trim(), ...['Style', 'Metal', 'Stone'].map((k) => values.get(k))]
-      .filter(Boolean)
-      .join(', ')
+    const text = buildPrompt(prompt, {
+      Style: String(values.get('Style') ?? ''),
+      Metal: String(values.get('Metal') ?? ''),
+      Stone: String(values.get('Stone') ?? ''),
+    })
     if (!prompt.trim() || generate.isPending) return
     if (text.length > 500)
       return toast.error(
@@ -96,11 +96,7 @@ function Editor({ initial }: { initial: Settings }) {
             placeholder="A pair of delicate gold hoops with tiny emerald drops…"
           />
           <div className="grid grid-cols-3 gap-3">
-            {Object.entries({
-              Style: ['Hoops', 'Jhumka', 'Studs', 'Chandelier', 'Drops'],
-              Metal: ['Yellow gold', 'Silver', 'Rose gold', 'Platinum'],
-              Stone: ['Emerald', 'Ruby', 'Pearl', 'Diamond', 'Sapphire'],
-            }).map(([key, list]) => (
+            {Object.entries(options).map(([key, list]) => (
               <label key={key}>
                 {key}
                 <select name={key}>
