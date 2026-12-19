@@ -1,0 +1,12 @@
+[Unit]
+Description=Check JDG host resource thresholds
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ExecStart=/bin/bash /usr/local/lib/jdg-monitor/resources.sh

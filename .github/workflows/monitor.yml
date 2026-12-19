@@ -1,0 +1,42 @@
+name: JDG uptime
+on:
+  schedule:
+    - cron: '7 * * * *'
+    - cron: '22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public pages and API
+        env:
+          CHECK_READY: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '7 * * * *' }}
+        run: |
+          set -eo pipefail
+          probe() {
+            local url=$1 expected=$2 body
+            for attempt in 1 2 3; do
+              if body=$(curl -fsS --max-time 20 "$url"); then
+                if [[ "$expected" == html ]]; then
+                  if [[ "$body" == *'<title>JDG'* && "$body" == *'id="root"'* ]]; then return 0; fi
+                elif jq -e --arg status "$expected" '.status == $status' <<< "$body" >/dev/null; then
+                  return 0
+                fi
+              fi
+              if (( attempt < 3 )); then sleep 15; fi
+            done
+            echo "::error::Failed $url after three attempts"
+            return 1
+          }
+          failed=0
+          probe https://jdg.irfan.bond/ html || failed=1
+          probe https://jdg.irfan.bond/studio html || failed=1
+          probe https://jdg-backend.irfan.bond/health ok || failed=1
+          if [[ "$CHECK_READY" == true ]]; then
+            probe https://jdg-backend.irfan.bond/ready ready || failed=1
+          fi
+          exit "$failed"

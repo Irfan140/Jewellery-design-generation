@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import { ScrollView, Pressable, StyleSheet, View } from 'react-native'
 import { useDesign } from '@/hooks/useDesign'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react-native'
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics'
 import {
@@ -20,7 +20,8 @@ import {
   defaults,
   type Settings,
 } from '@shared/studio'
-import { generation, formValues, type Choices } from '@/schemas/studio'
+import { openDraft, saveDraft, resultKey, type StudioResult } from '@/lib/studio'
+import { generation, type Choices } from '@/schemas/studio'
 import { useTheme } from '@/theme'
 import { samples } from '@/lib/art'
 import { designs } from '@/services/designs'
@@ -100,16 +101,21 @@ function Progress({ started }: { started: number }) {
   )
 }
 
-function Editor({ initial }: { initial: Settings }) {
-  const [values, set] = useState(() => formValues(initial))
-  const [choices, choose] = useState<Choices>({})
+function Editor({ initial, source }: { initial: Settings; source?: string }) {
+  const cache = useQueryClient()
+  const [draft, setDraft] = useState(() => openDraft(cache, initial, source))
+  const { values, choices, advanced } = draft
+  useEffect(() => saveDraft(cache, draft), [cache, draft])
+  const { data: result } = useQuery<StudioResult>({
+    queryKey: resultKey,
+    enabled: false,
+    initialData: null,
+  })
   const text = buildPrompt(values.prompt, choices)
   const [invalid, setInvalid] = useState('')
-  const [advanced, toggle] = useState(false)
   const [example, cycle] = useState(0)
-  const cache = useQueryClient()
   const update = (key: keyof typeof values) => (text: string) =>
-    set((current) => ({ ...current, [key]: text }))
+    setDraft((current) => ({ ...current, values: { ...current.values, [key]: text } }))
   const [started] = useMutationState({
     filters: { mutationKey: ['generate-design'], status: 'pending' },
     select: (mutation) => mutation.state.submittedAt,
@@ -118,7 +124,11 @@ function Editor({ initial }: { initial: Settings }) {
     mutationKey: ['generate-design'],
     retry: false,
     mutationFn: designs.create,
+    onError: (error, settings) => {
+      cache.setQueryData<StudioResult>(resultKey, { error: error.message, settings })
+    },
     onSuccess: (design) => {
+      cache.setQueryData<StudioResult>(resultKey, { id: design.id })
       cache.setQueryData(['design', design.id], design)
       void cache.invalidateQueries({ queryKey: ['library'] })
       void notificationAsync(NotificationFeedbackType.Success).catch(() => {})
@@ -152,10 +162,13 @@ function Editor({ initial }: { initial: Settings }) {
             kind="link"
             icon={Sparkles}
             onPress={() => {
-              set({
-                ...values,
-                prompt: samples[example].prompt,
-                seed: String(samples[example].seed),
+              setDraft({
+                ...draft,
+                values: {
+                  ...values,
+                  prompt: samples[example].prompt,
+                  seed: String(samples[example].seed),
+                },
               })
               cycle((example + 1) % samples.length)
             }}
@@ -163,7 +176,7 @@ function Editor({ initial }: { initial: Settings }) {
           <Copy variant="meta">{values.prompt.length} / 500</Copy>
         </View>
       </View>
-      <Options choices={choices} set={choose} />
+      <Options choices={choices} set={(choices) => setDraft({ ...draft, choices })} />
       {values.prompt.trim() && text !== values.prompt.trim() ? (
         <Copy variant="meta">Generation prompt · {text}</Copy>
       ) : null}
@@ -171,7 +184,7 @@ function Editor({ initial }: { initial: Settings }) {
         title="Advanced settings"
         kind="outline"
         icon={advanced ? ChevronUp : ChevronDown}
-        onPress={() => toggle(!advanced)}
+        onPress={() => setDraft({ ...draft, advanced: !advanced })}
       />
       {advanced && (
         <View style={layout.stack}>
@@ -213,19 +226,19 @@ function Editor({ initial }: { initial: Settings }) {
         <Copy variant="error" accessibilityRole="alert">
           {invalid}
         </Copy>
-      ) : create.error ? (
+      ) : result && 'error' in result ? (
         <View style={layout.stack}>
           <Copy variant="error" accessibilityRole="alert">
-            {create.error.message} Check History before retrying.
+            {result.error} Check History before retrying.
           </Copy>
           <Button
             title="Retry generation"
             kind="outline"
-            onPress={() => create.mutate(create.variables)}
+            onPress={() => create.mutate(result.settings)}
           />
         </View>
-      ) : create.data ? (
-        <Result id={create.data.id} vary={create.mutate} />
+      ) : result ? (
+        <Result id={result.id} vary={create.mutate} />
       ) : null}
       <Copy variant="meta">Designs are saved automatically in your history.</Copy>
     </Page>
@@ -258,7 +271,7 @@ function Reuse({ id }: { id: string }) {
         <Button title="New design" onPress={() => router.replace('/studio')} />
       </Page>
     )
-  return <Editor initial={data} />
+  return <Editor initial={data} source={id} />
 }
 export function Studio() {
   const { sample, reuse } = useLocalSearchParams<{ sample?: string; reuse?: string }>()
@@ -273,6 +286,7 @@ export function Studio() {
     <Private>
       <Editor
         key={sample}
+        source={item ? `sample-${sample}` : undefined}
         initial={{ ...defaults, prompt: item?.prompt ?? '', seed: item?.seed }}
       />
     </Private>

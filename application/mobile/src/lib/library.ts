@@ -1,3 +1,4 @@
+import { resultKey, type StudioResult } from './studio'
 import type { QueryClient } from '@tanstack/react-query'
 import type { Design } from '@shared/studio'
 
@@ -10,6 +11,8 @@ export async function forgetDesign(cache: QueryClient, id: string) {
     cache.cancelQueries({ queryKey: ['library'] }),
   ])
   cache.setQueryData(['design', id], null)
+  const result = cache.getQueryData<StudioResult>(resultKey)
+  if (result && 'id' in result && result.id === id) cache.setQueryData(resultKey, null)
   cache.setQueriesData<DesignPage>(
     { queryKey: ['library'] },
     (page) => page && { ...page, items: page.items.filter((item) => item.id !== id) },
