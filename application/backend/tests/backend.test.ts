@@ -1,3 +1,5 @@
+import sharp from 'sharp'
+import { migrateNext, r2, type ObjectStore } from '../src/services/storage.service'
 import { liveBudget } from '../src/repositories/usage.repository'
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { database } from './postgres'
@@ -265,4 +267,85 @@ test('native session accepts the JDG scheme and rejects unrelated origins', asyn
   expect((await send('sign-out', 'jdgstudio://', {}, 'https://untrusted.example')).status).toBe(403)
   expect((await send('sign-out', 'jdgstudio://', {})).status).toBe(200)
   expect(await auth.api.getSession({ headers: new Headers({ cookie }) })).toBeNull()
+})
+
+test('private originals, thumbnails, migration verification and deletion retries', async () => {
+  const repo = designRepository(pg.db)
+  const userId = 'storage-owner'
+  await pg.db.user.create({ data: { id: userId, name: 'Test', email: 'storage@example.com' } })
+  const png = await Bun.file('../inference/app/fixtures/p01_519.png').bytes()
+  const generate = async () => ({
+    png,
+    mode: 'mock' as const,
+    generationSeconds: 1,
+    seed: 1n,
+    adapter: 'test',
+  })
+  const input = createDesignSchema.parse({ prompt: 'gold' })
+  const local = designService(repo, generate)
+  const saved = await local.create(userId, input)
+  expect(saved).not.toHaveProperty('thumbnail')
+  await pg.db.design.update({ where: { id: saved.id }, data: { thumbnail: null } })
+  const thumb = await local.image(userId, saved.id, true)
+  if (typeof thumb === 'string') throw Error('Expected local thumbnail')
+  expect(await sharp(thumb).metadata()).toMatchObject({
+    width: 256,
+    height: 256,
+    format: 'webp',
+  })
+  expect((await repo.preview(userId, saved.id))?.thumbnail).toEqual(thumb)
+  const objects = new Map<string, Uint8Array<ArrayBuffer>>()
+  let corrupt = true,
+    offline = false
+  const store: ObjectStore = {
+    async put(k, v) {
+      objects.set(k, v)
+    },
+    async read(k) {
+      return corrupt ? new Uint8Array() : objects.get(k)!
+    },
+    async remove(k) {
+      if (offline) throw Error('offline')
+      objects.delete(k)
+    },
+    sign: (k) => 'https://example.test/' + k,
+  }
+  await expect(migrateNext(repo, store)).rejects.toThrow('IMAGE_UPLOAD_FAILED')
+  expect(objects.size).toBe(0)
+  expect(await local.image(userId, saved.id)).toEqual(png)
+  corrupt = false
+  expect(await migrateNext(repo, store)).toBe(true)
+  expect(await migrateNext(repo, store)).toBe(false)
+  expect((await repo.image(userId, saved.id))?.png).toBeNull()
+  const remote = designService(repo, generate, undefined, store)
+  const created = await remote.create(userId, input)
+  expect(created).not.toHaveProperty('objectKey')
+  expect(objects.size).toBe(4)
+  await expect(remote.image('other', saved.id, true, true)).rejects.toThrow('DESIGN_NOT_FOUND')
+  expect(await remote.image(userId, saved.id, true, true)).toEndWith('.webp')
+  expect(await remote.image(userId, saved.id, true)).toEqual(thumb)
+  expect(await remote.image(userId, saved.id)).toEqual(png)
+  offline = true
+  await remote.remove(userId, saved.id)
+  expect(await repo.pending()).toHaveLength(1)
+  offline = false
+  await remote.remove(userId, created.id)
+  expect(objects.size).toBe(0)
+})
+
+test('R2 needs explicit credentials and signs short-lived reads without network access', () => {
+  expect(r2(env)).toBeUndefined()
+  expect(envSchema.safeParse({ ...env, IMAGE_STORAGE: 'r2' }).success).toBeFalse()
+  const config = envSchema.parse({
+    ...env,
+    IMAGE_STORAGE: 'r2',
+    R2_ACCOUNT_ID: 'a'.repeat(32),
+    R2_BUCKET: 'jdg-test',
+    R2_ACCESS_KEY_ID: 'test',
+    R2_SECRET_ACCESS_KEY: 'test',
+  })
+  const signed = new URL(r2(config)!.sign('designs/sample.png'))
+  expect(signed.host).toBe(config.R2_ACCOUNT_ID + '.r2.cloudflarestorage.com')
+  expect(signed.pathname).toBe('/jdg-test/designs/sample.png')
+  expect(signed.searchParams.get('X-Amz-Expires')).toBe('120')
 })

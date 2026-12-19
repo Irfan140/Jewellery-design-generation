@@ -86,7 +86,9 @@ model Design {
   generationSeconds Float
   favorite          Boolean  @default(false)
   createdAt         DateTime @default(now())
-  png               Bytes
+  png               Bytes?
+  thumbnail         Bytes?
+  objectKey         String? @unique
 
   @@index([userId, createdAt, id])
   @@map("designs")
@@ -97,4 +99,10 @@ model LiveUsage {
   attempts Int
 
   @@map("live_usage")
+}
+
+model ImageCleanup {
+  objectKey String @id
+
+  @@map("image_cleanup")
 }

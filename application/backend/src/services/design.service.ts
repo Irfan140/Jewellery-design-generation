@@ -1,6 +1,7 @@
 import { ApiError } from '../lib/error'
 import { presentDesign, type CreateDesign, type DesignQuery } from '../models/design.model'
 import type { DesignRepository } from '../repositories/design.repository'
+import { cleanup, preview, upload, type ObjectStore } from './storage.service'
 import type { Generate } from './inference.service'
 
 function required<T>(row: T | null) {
@@ -12,6 +13,7 @@ export function designService(
   repo: DesignRepository,
   generate: Generate,
   reserve?: () => Promise<void>,
+  store?: ObjectStore,
 ) {
   const active = new Set<string>()
   return {
@@ -20,8 +22,17 @@ export function designService(
       active.add(userId)
       try {
         await reserve?.()
-        const result = await generate(input)
-        return presentDesign(await repo.create({ ...input, ...result, userId }))
+        const { png, ...result } = await generate(input)
+        const thumbnail = await preview(png)
+        const image = store
+          ? { objectKey: await upload(store, png, thumbnail), png: null, thumbnail: null }
+          : { objectKey: null, png, thumbnail }
+        try {
+          return presentDesign(await repo.create({ ...input, ...result, ...image, userId }))
+        } catch (error) {
+          if (image.objectKey) await repo.queueUnused(image.objectKey).catch(() => {})
+          throw error
+        }
       } finally {
         active.delete(userId)
       }
@@ -37,8 +48,23 @@ export function designService(
     async get(userId: string, id: string) {
       return presentDesign(required(await repo.find(userId, id)))
     },
-    async image(userId: string, id: string) {
-      return required(await repo.image(userId, id)).png
+    async image(userId: string, id: string, small = false, direct = false) {
+      function remote(key: string) {
+        if (!store) throw new ApiError(503, 'IMAGE_STORAGE_UNAVAILABLE')
+        return direct ? store.sign(key) : store.read(key)
+      }
+      if (small) {
+        const row = required(await repo.preview(userId, id))
+        if (row.objectKey) return remote(row.objectKey + '.webp')
+        if (row.thumbnail) return row.thumbnail
+      }
+      const row = required(await repo.image(userId, id))
+      if (row.objectKey) return remote(row.objectKey + (small ? '.webp' : ''))
+      const png = required(row.png)
+      if (!small) return png
+      const thumbnail = await preview(png)
+      await repo.savePreview(userId, id, thumbnail)
+      return thumbnail
     },
     async favorite(userId: string, id: string, value: boolean) {
       if (!(await repo.favorite(userId, id, value)).count)
@@ -46,6 +72,7 @@ export function designService(
     },
     async remove(userId: string, id: string) {
       if (!(await repo.remove(userId, id)).count) throw new ApiError(404, 'DESIGN_NOT_FOUND')
+      if (store) await cleanup(repo, store).catch(() => {})
     },
   }
 }

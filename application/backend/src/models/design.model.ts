@@ -4,7 +4,7 @@ import type { createDesignSchema, listSchema } from '../schemas/design.schema'
 
 export type CreateDesign = z.infer<typeof createDesignSchema>
 export type DesignQuery = z.infer<typeof listSchema>
-export type DesignMetadata = Omit<Design, 'png' | 'userId'>
+export type DesignMetadata = Omit<Design, 'png' | 'thumbnail' | 'objectKey' | 'userId'>
 export type NewDesign = Omit<Design, 'id' | 'createdAt' | 'favorite'>
 
 export function presentDesign(row: DesignMetadata) {

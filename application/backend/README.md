@@ -1,6 +1,6 @@
 # JDG backend
 
-Bun runs Express on port 4100. Better Auth manages cookie sessions. Prisma stores accounts, generation settings and private PNGs in PostgreSQL. Only the backend calls FastAPI.
+Bun runs Express on port 4100. Better Auth manages cookie sessions. Prisma stores accounts and design metadata in PostgreSQL. Private images use PostgreSQL by default or Cloudflare R2. Only the backend calls FastAPI.
 
 ## Local setup
 
@@ -81,3 +81,38 @@ routes as the website. Browser requests still require an allowed web origin.
 Keep the Google OAuth redirect registered to the backend's
 `/api/auth/callback/google`. The phone's browser must be able to reach
 `BETTER_AUTH_URL` to complete that callback.
+
+## Private images
+
+Run `bun run db:migrate` before starting the updated backend. Local mode
+needs no cloud account. New images get 256 px WebP thumbnails. The first
+thumbnail request for an older PNG creates its preview on demand.
+Use `/image?view=thumbnail` for grids. Adding `direct=1` allows an
+owner-checked redirect to a signed R2 GET valid for 120 seconds. Anyone
+holding that URL can read the image during that window. Keep it out of logs.
+Native requests with explicit auth headers and original downloads stay
+on Express. Downloads always return the original PNG.
+
+1. Create a private R2 bucket for this database. Keep public access off.
+   Issue a bucket-scoped Object Read & Write token. Copy the four R2
+   variables from .env.example into the ignored backend environment file
+   and fill them with the account ID, bucket name and S3 credentials.
+   Set IMAGE_STORAGE=r2 and restart. Never put credentials in the clients.
+2. Test a new mock design, preview, download and deletion before migrating.
+   Existing rows remain readable. Back up PostgreSQL and pause writes before
+   moving existing images. This moves **all accounts and both modes**.
+3. Run from application/backend with the intended environment file.
+
+```sh
+bun --env-file=.env.development images.ts status
+bun --env-file=.env.development images.ts migrate
+bun --env-file=.env.development images.ts cleanup
+```
+
+Migration verifies both objects byte for byte before replacing each row's
+bytes with an object key. Rerun after an interruption. Keep the same bucket
+and credentials configured while any rows reference R2. Back up both stores.
+Switching to postgres alone cannot restore offloaded bytes. Cleanup retries
+queued deletions including account cascades. Run periodically and after
+outages. Interrupted uploads can leave unreferenced objects, so reconcile
+bucket inventory against the database before removing orphan files.

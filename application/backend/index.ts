@@ -1,3 +1,4 @@
+import { r2 } from './src/services/storage.service'
 import { liveBudget } from './src/repositories/usage.repository'
 import { createServer } from 'node:http'
 import { PrismaPg } from '@prisma/adapter-pg'
@@ -18,6 +19,7 @@ const designs = designService(
   designRepository(db),
   inferenceService(env),
   env.INFERENCE_MODE === 'live' ? liveBudget(db, env.LIVE_DAILY_LIMIT) : undefined,
+  r2(env),
 )
 const app = createApp(env, logger, auth, designs)
 try {

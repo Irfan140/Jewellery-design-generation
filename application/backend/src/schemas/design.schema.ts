@@ -29,7 +29,13 @@ export const listSchema = z.strictObject({
 })
 export const idSchema = z.strictObject({ id: z.uuid() })
 export const favoriteSchema = z.strictObject({ favorite: z.boolean() })
-export const imageSchema = z.strictObject({ download: z.literal('1').optional() })
+export const imageSchema = z
+  .strictObject({
+    download: z.literal('1').optional(),
+    view: z.enum(['full', 'thumbnail']).optional(),
+    direct: z.literal('1').optional(),
+  })
+  .refine((v) => !v.download || (!v.view && !v.direct))
 export const inferenceSchema = z.object({
   success: z.literal(true),
   mode: z.enum(['mock', 'live']),

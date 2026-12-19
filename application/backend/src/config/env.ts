@@ -33,9 +33,30 @@ export const envSchema = z
     INFERENCE_API_KEY: z.string().regex(/^[!-~]{32,}$/),
     INFERENCE_MODE: z.enum(['mock', 'live']).default('mock'),
     LIVE_DAILY_LIMIT: z.coerce.number().int().min(0).max(100000).default(50),
+    IMAGE_STORAGE: z.enum(['postgres', 'r2']).default('postgres'),
+    R2_ACCOUNT_ID: z.string().optional(),
+    R2_BUCKET: z.string().optional(),
+    R2_ACCESS_KEY_ID: z.string().optional(),
+    R2_SECRET_ACCESS_KEY: z.string().optional(),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
   })
   .superRefine((env, ctx) => {
+    if (env.IMAGE_STORAGE === 'r2') {
+      for (const key of [
+        'R2_ACCOUNT_ID',
+        'R2_BUCKET',
+        'R2_ACCESS_KEY_ID',
+        'R2_SECRET_ACCESS_KEY',
+      ] as const)
+        if (!env[key]?.trim())
+          ctx.addIssue({ code: 'custom', path: [key], message: 'Required for R2' })
+      if (!/^[a-f0-9]{32}$/i.test(env.R2_ACCOUNT_ID ?? ''))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['R2_ACCOUNT_ID'],
+          message: 'Expected Cloudflare account ID',
+        })
+    }
     if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET))
       ctx.addIssue({
         code: 'custom',
