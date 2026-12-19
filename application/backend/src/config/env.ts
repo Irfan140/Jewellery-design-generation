@@ -33,6 +33,8 @@ export const envSchema = z
     INFERENCE_API_KEY: z.string().regex(/^[!-~]{32,}$/),
     INFERENCE_MODE: z.enum(['mock', 'live']).default('mock'),
     LIVE_DAILY_LIMIT: z.coerce.number().int().min(0).max(100000).default(50),
+    LIVE_USER_DAILY_LIMIT: z.coerce.number().int().min(0).max(100000).default(10),
+    TRUST_LOCAL_PROXY: z.enum(['true', 'false']).default('false'),
     IMAGE_STORAGE: z.enum(['postgres', 'r2']).default('postgres'),
     R2_ACCOUNT_ID: z.string().optional(),
     R2_BUCKET: z.string().optional(),

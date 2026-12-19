@@ -116,3 +116,22 @@ Switching to postgres alone cannot restore offloaded bytes. Cleanup retries
 queued deletions including account cascades. Run periodically and after
 outages. Interrupted uploads can leave unreferenced objects, so reconcile
 bucket inventory against the database before removing orphan files.
+
+## Generation and login limits
+
+LIVE_USER_DAILY_LIMIT defaults to 10 live attempts per authenticated account
+per UTC day. Both it and LIVE_DAILY_LIMIT (50 by default) must have capacity
+before Express calls inference. Setting either to zero pauses live generation.
+A timeout or upstream failure still consumes the reservation. A rejection
+does not. Account counters begin with the first reservation after migration.
+Deleting a design does not refund usage. Mock generation skips daily budgets.
+
+Express limits generation to five POSTs per account per minute and sign-in
+and registration combined to ten POSTs per IP per minute, per backend process.
+Daily budgets are shared across processes using the same PostgreSQL database.
+Keep TRUST_LOCAL_PROXY=false for direct connections. Enable it only behind a
+local reverse proxy that replaces untrusted forwarding headers. Restrict
+direct access to the backend when deploying behind Caddy.
+
+Keep the inference key private. Direct callers with that key can bypass
+Express quotas. The counters govern dispatches, not exact GPU billing.

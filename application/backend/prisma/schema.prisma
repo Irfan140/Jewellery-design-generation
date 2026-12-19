@@ -19,6 +19,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   designs       Design[]
+  liveUsage     UserLiveUsage?
 
   @@map("users")
 }
@@ -105,4 +106,13 @@ model ImageCleanup {
   objectKey String @id
 
   @@map("image_cleanup")
+}
+
+model UserLiveUsage {
+  userId   String @id
+  user     User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day      DateTime @db.Date
+  attempts Int
+
+  @@map("user_live_usage")
 }

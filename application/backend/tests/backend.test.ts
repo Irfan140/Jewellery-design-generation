@@ -185,7 +185,9 @@ test('Google callback requires the cookie from the same login attempt', async ()
 })
 
 test('daily budget is shared, counts failures and stops dispatch at the limit', async () => {
-  const budget = liveBudget(pg.db, 2)
+  for (const id of ['one', 'two'])
+    await pg.db.user.create({ data: { id, name: id, email: id + '@example.com' } })
+  const budget = liveBudget(pg.db, 2, 1)
   let calls = 0
   const service = designService(
     designRepository(pg.db),
@@ -197,11 +199,21 @@ test('daily budget is shared, counts failures and stops dispatch at the limit', 
   )
   const input = createDesignSchema.parse({ prompt: 'gold' })
   await expect(service.create('one', input)).rejects.toThrow('upstream failed')
-  const results = await Promise.allSettled([budget(), liveBudget(pg.db, 2)()])
+  await expect(service.create('one', input)).rejects.toThrow('USER_DAILY_LIMIT')
+  expect((await pg.db.liveUsage.findFirst())?.attempts).toBe(1)
+  const results = await Promise.allSettled([budget('two'), liveBudget(pg.db, 2, 1)('two')])
   expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
   await expect(service.create('two', input)).rejects.toThrow('DAILY_LIMIT')
   expect(calls).toBe(1)
-  await expect(liveBudget(pg.db, 0)()).rejects.toThrow('DAILY_LIMIT')
+  expect((await pg.db.userLiveUsage.findUnique({ where: { userId: 'two' } }))?.attempts).toBe(1)
+  await expect(liveBudget(pg.db, 20, 0)('one')).rejects.toThrow('USER_DAILY_LIMIT')
+  await pg.db.userLiveUsage.update({
+    where: { userId: 'one' },
+    data: { day: new Date('2000-01-01') },
+  })
+  await liveBudget(pg.db, 20, 1)('one')
+  expect((await pg.db.userLiveUsage.findUnique({ where: { userId: 'one' } }))?.attempts).toBe(1)
+  await expect(liveBudget(pg.db, 0, 1)('one')).rejects.toThrow('DAILY_LIMIT')
 })
 
 test('rejects oversized inference responses before JSON parsing', async () => {

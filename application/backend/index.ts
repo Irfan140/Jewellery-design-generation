@@ -18,7 +18,9 @@ const auth = createAuth(db, env)
 const designs = designService(
   designRepository(db),
   inferenceService(env),
-  env.INFERENCE_MODE === 'live' ? liveBudget(db, env.LIVE_DAILY_LIMIT) : undefined,
+  env.INFERENCE_MODE === 'live'
+    ? liveBudget(db, env.LIVE_DAILY_LIMIT, env.LIVE_USER_DAILY_LIMIT)
+    : undefined,
   r2(env),
 )
 const app = createApp(env, logger, auth, designs)

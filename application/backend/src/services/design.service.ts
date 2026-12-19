@@ -12,7 +12,7 @@ function required<T>(row: T | null) {
 export function designService(
   repo: DesignRepository,
   generate: Generate,
-  reserve?: () => Promise<void>,
+  reserve?: (userId: string) => Promise<void>,
   store?: ObjectStore,
 ) {
   const active = new Set<string>()
@@ -21,7 +21,7 @@ export function designService(
       if (active.has(userId)) throw new ApiError(409, 'GENERATION_IN_PROGRESS')
       active.add(userId)
       try {
-        await reserve?.()
+        await reserve?.(userId)
         const { png, ...result } = await generate(input)
         const thumbnail = await preview(png)
         const image = store
