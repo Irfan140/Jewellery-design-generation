@@ -33,7 +33,7 @@ export function DesignView({ id, close }: { id: string; close?: () => void }) {
   })
   const d = q.data
   if (!d) return <p>{q.error?.message || 'Loading…'}</p>
-  const img = <img loading="lazy" src={base + d.imageUrl} alt={d.prompt} />
+  const img = <img loading="lazy" src={base + d.imageUrl + '?direct=1'} alt={d.prompt} />
   return (
     <div className="stack">
       <button className="photo" aria-label="Enlarge design" onClick={() => setZoom(true)}>
@@ -140,7 +140,7 @@ export function Library({
           <div className="compare">
             {pair.map((d) => (
               <div key={d.id} className="stack">
-                <img loading="lazy" src={base + d.imageUrl} alt={d.prompt} />
+                <img loading="lazy" src={base + d.imageUrl + '?direct=1'} alt={d.prompt} />
                 <p>{d.prompt}</p>
                 <div className="meta">
                   Seed {d.seed} · Strength {d.strength}
@@ -167,7 +167,7 @@ export function Library({
               onClick={() => choose(d)}
             >
               <div className="relative">
-                <img loading="lazy" src={base + d.imageUrl} alt={d.prompt} />
+                <img loading="lazy" src={base + d.imageUrl + '?view=thumbnail&direct=1'} alt={d.prompt} />
                 {d.favorite && (
                   <Heart className="absolute right-4 top-4 text-white" fill="currentColor" />
                 )}
