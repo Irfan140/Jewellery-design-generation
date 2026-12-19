@@ -1,0 +1,45 @@
+name: Publish backend to Docker Hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - application/backend/**
+      - .github/workflows/publish-backend.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: application/backend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Sign in to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          : "${DOCKERHUB_USERNAME:?Missing DOCKERHUB_USERNAME secret}"
+          : "${DOCKERHUB_TOKEN:?Missing DOCKERHUB_TOKEN secret}"
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          echo "IMAGE=${DOCKERHUB_USERNAME,,}/jdg-backend:$GITHUB_SHA" >> "$GITHUB_ENV"
+
+      - name: Build and publish Linux AMD64 image
+        run: |
+          docker buildx build --platform linux/amd64 --tag "$IMAGE" --push .
+          docker buildx imagetools inspect "$IMAGE"
+          echo "\`export JDG_IMAGE=$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sign out
+        if: always()
+        run: docker logout

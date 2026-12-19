@@ -182,16 +182,11 @@ Retain the previous database and bucket for rollback.
 
 ## Neon and Docker Hub deployment
 
-Run from `application/backend`. Create a Docker Hub repository and replace YOUR_USER below. Choose the VPS architecture (use linux/arm64 for ARM).
+Create a Docker Hub repository named `jdg-backend` under your personal account. In GitHub Settings → Secrets and variables → Actions, add repository secrets `DOCKERHUB_USERNAME` (Docker ID) and `DOCKERHUB_TOKEN` (Docker Hub personal access token with Read & Write access).
 
-```sh
-docker login
-export JDG_IMAGE=YOUR_USER/jdg-api:$(git rev-parse --short HEAD)
-docker buildx build --platform linux/amd64 --tag "$JDG_IMAGE" --push .
-echo "$JDG_IMAGE"
-```
+Merging changes to `application/backend/` or the publishing workflow into `main` publishes a Linux AMD64 image tagged with the full commit SHA. To retry, select Actions → Publish backend to Docker Hub → Run workflow on `main`. Copy the export command from the successful run summary. Publishing leaves the VPS and database unchanged.
 
-Copy `compose.production.yaml` and `production.env.example` to a dedicated VPS directory. Install Docker with Compose and run Caddy on the host. In that directory, create the secrets file once.
+On the VPS, run `docker login` with a separate read-only token if the repository is private. From `application/backend` in your local checkout, copy `compose.production.yaml` and `production.env.example` to a dedicated VPS directory. Install Docker with Compose and run Caddy on the host. In that directory, create the secrets file once.
 
 ```sh
 umask 077
@@ -214,7 +209,7 @@ api.example.com {
 Replace the example domain and reload Caddy. For each release, back up existing data, set the exact published tag and stop if migrations fail.
 
 ```sh
-export JDG_IMAGE=YOUR_USER/jdg-api:YOUR_TAG
+export JDG_IMAGE=YOUR_USER/jdg-backend:YOUR_FULL_COMMIT_SHA
 export COMPOSE_FILE=compose.production.yaml
 docker compose pull &&
 docker compose run --rm backend ./node_modules/.bin/prisma migrate deploy &&
