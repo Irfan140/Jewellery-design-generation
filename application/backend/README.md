@@ -135,3 +135,47 @@ direct access to the backend when deploying behind Caddy.
 
 Keep the inference key private. Direct callers with that key can bypass
 Express quotas. The counters govern dispatches, not exact GPU billing.
+
+## Monitoring and recovery
+
+- GET /health checks process liveness only. GET /ready returns 200 or 503.
+  It checks PostgreSQL, authenticated inference metadata and mode, and a
+  one-item R2 listing when configured. It shares results for 30 seconds
+  and waits at most nine seconds. It does not run the GPU or test writes.
+  A remote metadata request can wake the inference web container.
+- Pino records request IDs, warnings on 429, errors on 5xx, and failed
+  dependency names. Monitor the backend output for repeated errors. No
+  external alert service is configured.
+- With R2 enabled, cleanup runs on startup, on deletion and every minute.
+  Each pass attempts up to 50 queued designs. A failed key stays queued.
+  Run the manual cleanup command above to process a full pass.
+
+### Local Compose backups
+
+Run from application/backend with Docker Desktop and PostgreSQL running.
+
+```sh
+archive=$(bun run db:backup)
+bun run db:verify "$archive"
+```
+
+The first command writes a private custom-format dump under
+`$XDG_DATA_HOME/jdg/backups` (default `~/.local/share/jdg/backups`).
+The second restores a trusted dump into an isolated temporary PostgreSQL
+17 container, checks design counts, then discards the test container.
+It needs enough memory for the restored database. Neither command replaces
+the active database. These are on-demand commands, with no automatic pruning.
+
+Before releases and migrations, pause writes, back up the database and copy
+the matching private R2 objects to separate protected storage. A dump covers
+local PNGs and R2 keys only. Keep encrypted off-host copies, including both
+the original and .webp object for every referenced key. Test restores regularly.
+
+For recovery, stop all JDG servers and workers. Restore into an empty database
+using `pg_restore --exit-on-error --no-owner --no-acl -d jdg_recovery "$archive"`
+with PostgreSQL connection settings pointing at the recovery host. Restore
+objects into a separate private bucket. Review image_cleanup before starting
+any worker and invalidate restored sessions. Point a staging backend at the
+recovered pair, apply pending migrations, check readiness and verify image
+ownership, previews and downloads. Switch traffic only after those checks.
+Retain the previous database and bucket for rollback.

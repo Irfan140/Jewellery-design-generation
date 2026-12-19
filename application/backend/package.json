@@ -8,6 +8,8 @@
     "dev": "bun --env-file=.env.development --watch index.ts",
     "start": "NODE_ENV=production bun --env-file=.env.production index.ts",
     "db:generate": "bunx --bun prisma generate",
+    "db:backup": "bash scripts/database.sh backup",
+    "db:verify": "bash scripts/database.sh verify",
     "db:migrate": "prisma migrate deploy",
     "db:dev": "prisma migrate dev",
     "prisma:studio": "bunx --bun prisma studio",
