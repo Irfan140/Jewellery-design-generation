@@ -1,6 +1,6 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tabs } from 'expo-router'
-import { House, Images, UserRound, Sparkles } from 'lucide-react-native'
+import { House, Images, UserRound, Sparkles, History } from 'lucide-react-native'
 import { font, useTheme } from '@/theme'
 
 export default function Navigation() {
@@ -38,6 +38,13 @@ export default function Navigation() {
         options={{
           title: 'Studio',
           tabBarIcon: ({ color }) => <Sparkles color={color} size={22} />,
+        }}
+      />
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: 'History',
+          tabBarIcon: ({ color }) => <History color={color} size={22} />,
         }}
       />
       <Tabs.Screen

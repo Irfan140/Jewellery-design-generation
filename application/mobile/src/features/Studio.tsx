@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ScrollView, Pressable, StyleSheet, View } from 'react-native'
-import { useLocalSearchParams } from 'expo-router'
+import { useDesign } from '@/hooks/useDesign'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react-native'
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics'
@@ -147,22 +148,47 @@ function Editor({ initial }: { initial: Settings }) {
           {create.error.message}
         </Copy>
       )}
-      {create.data && (
-        <View style={layout.stack}>
-          <Copy variant="label">
-            {create.data.mode === 'mock' ? 'Mock preview' : 'Your design'} · Seed {create.data.seed}
-          </Copy>
-          <PrivateImage key={create.data.id} design={create.data} />
-          <Copy>{create.data.prompt}</Copy>
-        </View>
-      )}
+      {create.data && <Result id={create.data.id} />}
       <Copy variant="meta">Designs are saved automatically in your history.</Copy>
     </Page>
   )
 }
 
+function Result({ id }: { id: string }) {
+  const { data } = useDesign(id)
+  if (!data) return null
+  return (
+    <View style={layout.stack}>
+      <Copy variant="label">
+        {data.mode === 'mock' ? 'Mock preview' : 'Your design'} · Seed {data.seed}
+      </Copy>
+      <PrivateImage key={id} design={data} />
+      <Copy>{data.prompt}</Copy>
+      <Button title="View design" onPress={() => router.push('/design/' + id)} />
+    </View>
+  )
+}
+
+function Reuse({ id }: { id: string }) {
+  const { data, error } = useDesign(id)
+  if (data === null) return <Editor initial={defaults} />
+  if (!data)
+    return (
+      <Page>
+        <Copy>{error?.message ?? 'Loading settings…'}</Copy>
+        <Button title="New design" onPress={() => router.replace('/studio')} />
+      </Page>
+    )
+  return <Editor initial={data} />
+}
 export function Studio() {
-  const { sample } = useLocalSearchParams<{ sample?: string }>()
+  const { sample, reuse } = useLocalSearchParams<{ sample?: string; reuse?: string }>()
+  if (reuse)
+    return (
+      <Private>
+        <Reuse key={reuse} id={reuse} />
+      </Private>
+    )
   const item = sample === undefined ? undefined : samples[Number(sample)]
   return (
     <Private>

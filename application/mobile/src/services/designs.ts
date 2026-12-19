@@ -60,6 +60,12 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 
 export const designs = {
+  list: (page: number, favorites: boolean) =>
+    request<{ items: Design[]; hasMore: boolean }>(
+      '?limit=12&page=' + page + (favorites ? '&favorite=true' : ''),
+    ),
+  remove: (id: string) => request<void>(designPath(id), 'DELETE'),
+  favorite: (id: string, favorite: boolean) => request<void>(designPath(id), 'PATCH', { favorite }),
   create: (settings: Settings) => request<Design>('', 'POST', settings),
   get: (id: string) => request<Design>(designPath(id)),
   image: (id: string) => base + '/api/designs' + designPath(id) + '/image',
