@@ -7,6 +7,16 @@ export default function appConfig(): ExpoConfig {
     throw new Error('APP_VARIANT must be dev, prev or prod')
   }
 
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
+  const googlePlugins: NonNullable<ExpoConfig['plugins']> = iosClientId
+    ? [
+        [
+          '@react-native-google-signin/google-signin',
+          { iosUrlScheme: iosClientId.split('.').reverse().join('.') },
+        ],
+      ]
+    : []
+
   const names = { dev: 'JDG Dev', prev: 'JDG Preview', prod: 'JDG' }
   const id = variant === 'prod' ? 'com.irfan140.jdgstudio' : `com.irfan140.jdgstudio.${variant}`
 
@@ -22,6 +32,7 @@ export default function appConfig(): ExpoConfig {
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     plugins: [
+      ...googlePlugins,
       'expo-router',
       'expo-font',
       'expo-secure-store',
