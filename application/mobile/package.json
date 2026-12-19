@@ -10,7 +10,7 @@
     "web": "expo start --web",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write src tests *.json *.js",
+    "format": "prettier --write app.config.ts src tests *.json *.js",
     "test": "bun test",
     "check": "bun run typecheck && bun run lint && bun test"
   },

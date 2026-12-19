@@ -69,8 +69,8 @@ profiles cover development, internal preview and production.
 
 ## Build variants
 
-Expo reads shared settings from `app.json`. The dynamic `app.config.js` selects
-the name, native identifiers and callback scheme using the EAS profile.
+`app.config.ts` defines shared settings and selects the app name, native
+identifiers and callback scheme using APP_VARIANT from the EAS profile.
 
 | EAS profile | APP_VARIANT | App | Android and iOS identifier | Scheme |
 | --- | --- | --- | --- | --- |
