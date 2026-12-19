@@ -184,7 +184,7 @@ Retain the previous database and bucket for rollback.
 
 Create a Docker Hub repository named `jdg-backend` under your personal account. In GitHub Settings → Secrets and variables → Actions, add repository secrets `DOCKERHUB_USERNAME` (Docker ID) and `DOCKERHUB_TOKEN` (Docker Hub personal access token with Read & Write access).
 
-Merging changes to `application/backend/` or the publishing workflow into `main` publishes a Linux AMD64 image tagged with the full commit SHA. To retry, select Actions → Publish backend to Docker Hub → Run workflow on `main`. Copy the export command from the successful run summary. Publishing leaves the VPS and database unchanged.
+Merging changes to `application/backend/` or the publishing workflow into `main` publishes a Linux AMD64 image tagged with the full commit SHA. To retry, select Actions → Publish backend to Docker Hub → Run workflow on `main`. Use the full SHA from the run summary. Automatic VPS deployment is opt-in.
 
 On the VPS, run `docker login` with a separate read-only token if the repository is private. From `application/backend` in your local checkout, copy `compose.production.yaml` and `production.env.example` to a dedicated VPS directory. Use /opt/apps/jdg and the existing caddy container on the external caddy_network bridge. In that directory, create the secrets file once.
 
@@ -222,4 +222,28 @@ curl -fsS https://jdg-backend.irfan.bond/health
 curl -fsS https://jdg-backend.irfan.bond/ready
 ```
 
-For Cloudflare Pages use the full repository, root `application/frontend`, build `bun run build`, output `dist`, and set VITE_API_URL to the API HTTPS origin before building. Attach the web domain used for FRONTEND_ORIGIN. Test sign-in, generation (uses credits), reload history, download and deletion with a test account.
+For Vercel enable imports outside the root directory and use the full repository, root `application/frontend`, build `bun run build`, output `dist`, and set VITE_API_URL to the API HTTPS origin before building. Attach the web domain used for FRONTEND_ORIGIN. Test sign-in, generation (uses credits), reload history, download and deletion with a test account.
+
+### Automatic deployment to Lightsail
+
+Requires the existing healthy deployment in /opt/apps/jdg using a full SHA tag, Docker Compose, curl and flock. Keep migrations compatible with the previous image and back up Neon before schema changes. A failed migration stops deployment before replacement. Failed startup or public readiness triggers an attempt to restore the previous image, leaving database changes in place. Expect brief downtime during replacement.
+
+From your trusted local checkout in application/backend, use a fresh key filename and the existing lightsail SSH alias. Leave the passphrase empty for this dedicated automation key only.
+
+```sh
+ssh-keygen -t ed25519 -f ~/.ssh/jdg_actions -C jdg-actions
+scp scripts/deploy.sh lightsail:/opt/apps/jdg/deploy.sh
+printf 'restrict,command="/bin/bash /opt/apps/jdg/deploy.sh" %s\n' "$(cat ~/.ssh/jdg_actions.pub)" |
+  ssh lightsail 'umask 077; cat >> ~/.ssh/authorized_keys'
+ssh lightsail 'cat /etc/ssh/ssh_host_ed25519_key.pub'
+```
+
+In GitHub Settings → Environments create production, restrict deployments to main and add these environment secrets.
+
+- VPS_HOST is the Lightsail public IP, VPS_USER is ubuntu and VPS_PORT defaults to 22.
+- VPS_SSH_KEY is the entire private key from ~/.ssh/jdg_actions including the header and footer. Keep it out of Git and chat.
+- VPS_HOST_KEY is the full public host key line from the last command above. The workflow checks it before signing in.
+
+Ensure the runner can reach SSH under your firewall policy. Set the **repository variable** JDG_AUTO_DEPLOY to true under Settings → Secrets and variables → Actions → Variables. Merge the workflow into main or manually run it on main. Inspect both jobs and confirm the public readiness response. Set the variable to false to pause future deployments. Superseded commits are skipped, so run manually on current main if unrelated changes landed during publication.
+
+The workflow updates the backend image only. Copy future changes to compose.production.yaml and scripts/deploy.sh separately. Keep .env.production on the VPS. For manual recovery use the previous SHA with the Compose commands above.
