@@ -1,11 +1,25 @@
-import { useState } from 'react'
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated'
+import { useEffect, useState } from 'react'
 import { ScrollView, Pressable, StyleSheet, View } from 'react-native'
 import { useDesign } from '@/hooks/useDesign'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react-native'
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics'
-import { buildPrompt, options, defaults, type Settings } from '@shared/studio'
+import {
+  generationStatus,
+  variation,
+  buildPrompt,
+  options,
+  defaults,
+  type Settings,
+} from '@shared/studio'
 import { generation, formValues, type Choices } from '@/schemas/studio'
 import { useTheme } from '@/theme'
 import { samples } from '@/lib/art'
@@ -54,23 +68,72 @@ function Options({ choices, set }: { choices: Choices; set: (value: Choices) => 
   )
 }
 
+function Progress({ started }: { started: number }) {
+  const [now, tick] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => tick(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const { elapsed, message } = generationStatus(started, now)
+  const theme = useTheme()
+  const pulse = useSharedValue(0.45)
+  useEffect(() => {
+    pulse.value = withRepeat(withTiming(1, { duration: 900 }), -1, true)
+    return () => cancelAnimation(pulse)
+  }, [pulse])
+  const animation = useAnimatedStyle(() => ({ opacity: pulse.value }))
+  return (
+    <View style={layout.stack}>
+      <Copy variant="subtitle">Creating your earrings… {elapsed}</Copy>
+      <Copy variant="meta">{message}</Copy>
+      <Button
+        title="Continue in background"
+        kind="link"
+        onPress={() => router.navigate('/history')}
+      />
+      <Animated.View
+        style={[layout.square, s.loading, { backgroundColor: theme.panel }, animation]}
+      >
+        <Sparkles color={theme.gold} size={38} />
+      </Animated.View>
+    </View>
+  )
+}
+
 function Editor({ initial }: { initial: Settings }) {
   const [values, set] = useState(() => formValues(initial))
   const [choices, choose] = useState<Choices>({})
   const text = buildPrompt(values.prompt, choices)
+  const [invalid, setInvalid] = useState('')
   const [advanced, toggle] = useState(false)
   const [example, cycle] = useState(0)
   const cache = useQueryClient()
   const update = (key: keyof typeof values) => (text: string) =>
     set((current) => ({ ...current, [key]: text }))
+  const [started] = useMutationState({
+    filters: { mutationKey: ['generate-design'], status: 'pending' },
+    select: (mutation) => mutation.state.submittedAt,
+  })
   const create = useMutation({
-    mutationFn: async () => designs.create(generation(values, choices)),
+    mutationKey: ['generate-design'],
+    retry: false,
+    mutationFn: designs.create,
     onSuccess: (design) => {
       cache.setQueryData(['design', design.id], design)
       void cache.invalidateQueries({ queryKey: ['library'] })
       void notificationAsync(NotificationFeedbackType.Success).catch(() => {})
     },
   })
+  const busy = create.isPending || started !== undefined
+  function submit() {
+    if (busy) return
+    try {
+      setInvalid('')
+      create.mutate(generation(values, choices))
+    } catch (error) {
+      setInvalid(error instanceof Error ? error.message : 'Check your settings.')
+    }
+  }
   return (
     <Page>
       <Copy variant="title">Design studio</Copy>
@@ -139,26 +202,37 @@ function Editor({ initial }: { initial: Settings }) {
         </View>
       )}
       <Button
-        title={create.isPending ? 'Creating your design…' : 'Generate design'}
+        title={busy ? 'Generating…' : 'Generate design'}
         icon={Sparkles}
-        disabled={create.isPending || !values.prompt.trim()}
-        onPress={() => create.mutate()}
+        disabled={busy || !values.prompt.trim()}
+        onPress={submit}
       />
-      {create.isPending && (
-        <Copy variant="meta">The first generation can take up to three minutes.</Copy>
-      )}
-      {create.error && (
+      {busy ? (
+        <Progress started={started ?? create.submittedAt} />
+      ) : invalid ? (
         <Copy variant="error" accessibilityRole="alert">
-          {create.error.message}
+          {invalid}
         </Copy>
-      )}
-      {create.data && <Result id={create.data.id} />}
+      ) : create.error ? (
+        <View style={layout.stack}>
+          <Copy variant="error" accessibilityRole="alert">
+            {create.error.message} Check History before retrying.
+          </Copy>
+          <Button
+            title="Retry generation"
+            kind="outline"
+            onPress={() => create.mutate(create.variables)}
+          />
+        </View>
+      ) : create.data ? (
+        <Result id={create.data.id} vary={create.mutate} />
+      ) : null}
       <Copy variant="meta">Designs are saved automatically in your history.</Copy>
     </Page>
   )
 }
 
-function Result({ id }: { id: string }) {
+function Result({ id, vary }: { id: string; vary: (settings: Settings) => void }) {
   const { data } = useDesign(id)
   if (!data) return null
   return (
@@ -168,6 +242,7 @@ function Result({ id }: { id: string }) {
       </Copy>
       <PrivateImage key={id} design={data} />
       <Copy>{data.prompt}</Copy>
+      <Button title="Generate variation" icon={Sparkles} onPress={() => vary(variation(data))} />
       <Button title="View design" onPress={() => router.push('/design/' + id)} />
     </View>
   )
@@ -204,6 +279,7 @@ export function Studio() {
   )
 }
 const s = StyleSheet.create({
+  loading: { alignItems: 'center', justifyContent: 'center' },
   choices: { gap: 8 },
   chip: {
     paddingHorizontal: 16,
