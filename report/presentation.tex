@@ -58,10 +58,10 @@ Visual wins & 17 & 15\\\bottomrule
 \point{Seed 519 comes closest}{The other seeds lose the hoop outline or omit a matching accent.}
 \point{Design implication}{Let users compare alternatives, save promising seeds and refine the prompt.}}
 \slide{SYSTEM}{How a description becomes a saved design}
-\point{01\quad React studio}{The designer chooses attributes, writes a prompt and submits the settings with a session cookie.}
-\point{02\quad Express and PostgreSQL}{The backend checks ownership, validates inputs and reserves one live attempt against the shared daily limit.}
-\point{03\quad FastAPI and Modal}{Modal loads the pinned Hugging Face adapter, checks its SHA-256 digest and runs SD 1.5 on a T4 GPU.}
-\point{04\quad Private history}{The backend saves a 512 by 512 PNG and settings. The designer can compare, favourite, download or delete designs.}
+\point{01\quad Web and mobile}{The React studio on Vercel and the Expo app send the prompt and settings to the same API.}
+\point{02\quad AWS Lightsail}{Caddy forwards HTTPS requests to Express. The API checks the session and reserves a live attempt against both daily limits in Neon.}
+\point{03\quad FastAPI and Modal}{The T4 GPU runs SD 1.5 with the verified, 1,200-step LoRA adapter from Hugging Face.}
+\point{04\quad Private history}{Neon stores the owner, settings and image key. Cloudflare R2 stores the original PNG and a smaller WebP preview.}
 \slide{DEMONSTRATION}{From gallery to personal design history}
 \begin{minipage}{.27\linewidth}\centering\includegraphics[height=10cm]{figures/jdg-studio.jpg}\end{minipage}\hfill
 \begin{minipage}{.66\linewidth}\raggedright

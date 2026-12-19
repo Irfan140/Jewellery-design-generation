@@ -1,0 +1,33 @@
+\section{Production deployment of JDG v1.2.1}
+
+The \href{https://jdg.irfan.bond}{web studio} runs on Vercel. The Expo mobile app uses the same Express API. Caddy terminates HTTPS on AWS Lightsail and forwards requests to the backend container over a private Docker network.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small\sffamily,text=ink,
+box/.style={draw=ink,rounded corners=3pt,align=center,minimum height=13mm,text width=4cm,fill=ink!4},
+flow/.style={-{Stealth},thick,draw=ink}]
+\node[box] (webclient) at (-3,0) {React on Vercel\\Web browser};
+\node[box] (phone) at (3,0) {Expo SDK 55\\Mobile app};
+\node[box,fill=gold!12] (server) at (0,-2.4) {AWS Lightsail\\Caddy and Express};
+\node[box] (db) at (-5.4,-5) {Neon PostgreSQL\\Accounts and settings};
+\node[box] (store) at (0,-5) {Cloudflare R2\\PNGs and previews};
+\node[box] (worker) at (5.4,-5) {FastAPI on Modal\\GPU inference};
+\draw[flow] (webclient) -- (server);
+\draw[flow] (phone) -- (server);
+\draw[flow] (server) -- (db);
+\draw[flow] (server) -- (store);
+\draw[flow] (server) -- (worker);
+\end{tikzpicture}
+\caption{Arrows identify the initiator of each service request. Express can also issue a short-lived signed URL so an authorised client can retrieve an image directly from R2.}
+\end{figure}
+
+\subsection{What happens if a save fails?}
+A design has two parts. PostgreSQL stores the settings and owner, while a private bucket holds the original PNG and a WebP preview. An upload can therefore succeed even if saving its database row fails.
+
+Before uploading, Express records the new object key in PostgreSQL. Saving the design and clearing that temporary record form one transaction. If the transaction fails, the record survives. Cleanup queues unclaimed keys older than one hour and retries failed deletions. With hourly idle checks, an interrupted upload may remain for roughly two hours before the first cleanup attempt.
+
+\subsection{Deployment and verification}
+GitHub Actions tests the backend and publishes a Docker image tagged with the commit identifier. The server applies migrations before replacing the container. If startup or the public readiness check fails, the script attempts to restore the previous image. Applied database migrations remain in place.
+
+For the application behind release \href{https://github.com/Irfan140/Jewellery-design-generation/releases/tag/v1.2.1}{v1.2.1}, the deployed backend at \texttt{3462eae} passed readiness and Neon reported five applied migrations. The release commit \texttt{50ce8ba} also includes the release notes and version manifest. The selected model remains the original 1,200-step adapter.

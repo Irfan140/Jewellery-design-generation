@@ -26,6 +26,7 @@ in Overleaf and compile with pdfLaTeX. Switch back to main.tex for the report.
 Both documents read details.tex. The four editable TikZ figures are in diagrams/.
 See viva.md for a rehearsal plan and questions.
 
+diagrams/production.tex describes the v1.2.1 services and recovery process.
 diagrams/deployment.tex explains the model hosting change after the GitHub
 v1.0.0 release. evidence/versions.json is a copy of the release manifest at
 10b3cf9. The local training code snapshot retains its original revision.
