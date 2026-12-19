@@ -76,7 +76,7 @@ Fill in the server values in the local, ignored `.env.production` file or inject
 ## Native client
 
 The Better Auth Expo plugin supports the JDG development build and release app
-scheme `jdgstudio://`. The mobile client uses the same users, sessions and design
+schemes `jdgstudio-dev://`, `jdgstudio-prev://` and `jdgstudio://`. The mobile client uses the same users, sessions and design
 routes as the website. Browser requests still require an allowed web origin.
 Keep the Google OAuth redirect registered to the backend's
 `/api/auth/callback/google`. The phone's browser must be able to reach

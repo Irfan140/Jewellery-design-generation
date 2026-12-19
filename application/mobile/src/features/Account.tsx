@@ -4,7 +4,7 @@ import { useLocalSearchParams, usePathname } from 'expo-router'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { LogOut } from 'lucide-react-native'
-import { auth, base } from '@/lib/auth'
+import { auth, base, callbackURL as nativeCallback } from '@/lib/auth'
 import { Button, Copy, layout, Page } from '@/components/ui'
 import { Field } from '@/components/Field'
 
@@ -48,7 +48,7 @@ function Login({ back }: { back: boolean }) {
       const callbackURL =
         Platform.OS === 'web'
           ? window.location.origin + pathname + suffix
-          : 'jdgstudio://auth-complete'
+          : nativeCallback
       const result = await auth.signIn.social({
         provider: 'google',
         callbackURL,

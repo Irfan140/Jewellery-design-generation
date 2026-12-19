@@ -9,7 +9,7 @@ export function createAuth(db: PrismaClient, env: Env) {
     appName: 'JDG',
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: [env.FRONTEND_ORIGIN, 'jdgstudio://'],
+    trustedOrigins: [env.FRONTEND_ORIGIN, 'jdgstudio://', 'jdgstudio-dev://', 'jdgstudio-prev://'],
     plugins: [expo()],
     database: prismaAdapter(db, { provider: 'postgresql' }),
     emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128 },

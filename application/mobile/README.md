@@ -11,7 +11,7 @@ Run `bun run check` for type checking, lint and tests.
 
 ## Sign in
 
-Use a development build with the `jdgstudio` scheme. The native Better Auth
+Use a development build with the `jdgstudio-dev` scheme. The native Better Auth
 client keeps cookies in SecureStore. For local testing start `bun run dev` at
 the repository root. With an Android device connected by USB, run
 `adb reverse tcp:4100 tcp:4100` to make localhost reach Express. The iOS simulator
@@ -66,3 +66,18 @@ The example HTTPS origin is for bundle validation only. Use your real backend
 for distribution. Confirm the app identifier `com.irfan140.jdgstudio` and
 signing configuration before creating a store build. The checked-in EAS
 profiles cover development, internal preview and production.
+
+## Build variants
+
+Expo reads shared settings from `app.json`. The dynamic `app.config.js` selects
+the name, native identifiers and callback scheme using the EAS profile.
+
+| EAS profile | APP_VARIANT | App | Android and iOS identifier | Scheme |
+| --- | --- | --- | --- | --- |
+| development | dev | JDG Dev | com.irfan140.jdgstudio.dev | jdgstudio-dev |
+| preview | prev | JDG Preview | com.irfan140.jdgstudio.prev | jdgstudio-prev |
+| production | prod | JDG | com.irfan140.jdgstudio | jdgstudio |
+
+Local Metro defaults to dev. Use `APP_VARIANT=prev bunx expo config --type public`
+to inspect preview settings. Set `EXPO_PUBLIC_API_URL` separately in each EAS
+environment. Rebuild native clients after changing identifiers or schemes.

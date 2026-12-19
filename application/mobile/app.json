@@ -6,8 +6,6 @@
     "scheme": "jdgstudio",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "ios": { "bundleIdentifier": "com.irfan140.jdgstudio" },
-    "android": { "package": "com.irfan140.jdgstudio" },
     "plugins": [
       "expo-router",
       "expo-font",
