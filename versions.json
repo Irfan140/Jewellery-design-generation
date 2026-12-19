@@ -1,7 +1,7 @@
 {
   "latest_application_release": {
-    "tag": "v1.2.0",
-    "ref": "refs/tags/v1.2.0"
+    "tag": "v1.2.1",
+    "ref": "refs/tags/v1.2.1"
   },
   "model": {
     "repository": "Irfan140/JDG-SD15-LoRA",
