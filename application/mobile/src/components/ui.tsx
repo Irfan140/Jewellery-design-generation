@@ -40,7 +40,7 @@ export function Button({
   kind = 'solid',
 }: {
   title: string
-  icon?: LucideIcon
+  icon?: LucideIcon | (() => React.JSX.Element)
   onPress: () => void
   disabled?: boolean
   kind?: 'solid' | 'outline' | 'link' | 'ivory'
