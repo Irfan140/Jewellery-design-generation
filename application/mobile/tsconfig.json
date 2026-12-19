@@ -3,7 +3,10 @@
   "compilerOptions": {
     "strict": true,
     "noUnusedLocals": true,
-    "paths": { "@/*": ["./src/*"], "@shared/*": ["../shared/*"] }
+    "paths": {
+      "@/*": ["./src/*"],
+      "@shared/*": ["../shared/*"]
+    }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "expo-env.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }
