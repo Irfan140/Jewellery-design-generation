@@ -21,6 +21,7 @@ export function createApp(
   const app = express()
   app.disable('x-powered-by')
   if (env.TRUST_LOCAL_PROXY === 'true') app.set('trust proxy', 'loopback')
+  if (env.TRUST_LOCAL_PROXY === 'docker') app.set('trust proxy', 1)
   app.use(requestLogger(logger))
   app.use(helmet({ strictTransportSecurity: env.NODE_ENV === 'production' }))
   app.use(allowFrontend(env))

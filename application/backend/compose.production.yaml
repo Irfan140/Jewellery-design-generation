@@ -1,0 +1,12 @@
+services:
+  backend:
+    image: ${JDG_IMAGE:?Set JDG_IMAGE to the published Docker Hub image}
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      PORT: '4100'
+      TRUST_LOCAL_PROXY: docker
+    ports:
+      - '127.0.0.1:4100:4100'

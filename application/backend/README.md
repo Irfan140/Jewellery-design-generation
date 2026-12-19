@@ -179,3 +179,44 @@ any worker and invalidate restored sessions. Point a staging backend at the
 recovered pair, apply pending migrations, check readiness and verify image
 ownership, previews and downloads. Switch traffic only after those checks.
 Retain the previous database and bucket for rollback.
+
+## Neon and Docker Hub deployment
+
+Create a Docker Hub repository named `jdg-backend` under your personal account. In GitHub Settings → Secrets and variables → Actions, add repository secrets `DOCKERHUB_USERNAME` (Docker ID) and `DOCKERHUB_TOKEN` (Docker Hub personal access token with Read & Write access).
+
+Merging changes to `application/backend/` or the publishing workflow into `main` publishes a Linux AMD64 image tagged with the full commit SHA. To retry, select Actions → Publish backend to Docker Hub → Run workflow on `main`. Copy the export command from the successful run summary. Publishing leaves the VPS and database unchanged.
+
+On the VPS, run `docker login` with a separate read-only token if the repository is private. From `application/backend` in your local checkout, copy `compose.production.yaml` and `production.env.example` to a dedicated VPS directory. Install Docker with Compose and run Caddy on the host. In that directory, create the secrets file once.
+
+```sh
+umask 077
+cp -n production.env.example .env.production
+chmod 600 .env.production
+nano .env.production
+```
+
+- In Neon Connect select production, the target database and role. Copy the pooled URL into DATABASE_URL. Disable pooling and copy the direct URL into DIRECT_URL for Prisma CLI. Keep TLS parameters. Migrations create tables without importing local accounts or designs.
+- Set FRONTEND_ORIGIN and BETTER_AUTH_URL to the web and API HTTPS origins respectively, without trailing slashes. Generate BETTER_AUTH_SECRET with `openssl rand -hex 32`. Configure the Google web client ID and secret and register `https://api.example.com/api/auth/callback/google`.
+- Set INFERENCE_URL to the Modal web origin and INFERENCE_API_KEY to the matching secret. Set all four R2 values for a separate private production bucket with read, list, write and delete access. Review daily limits.
+- Keep the port bound to loopback. The docker proxy setting trusts one hop and assumes Caddy is the only public entry point. Point the API DNS record directly at the VPS, allow ports 80 and 443 and add this site to the host Caddyfile.
+
+```caddyfile
+api.example.com {
+    reverse_proxy 127.0.0.1:4100
+}
+```
+
+Replace the example domain and reload Caddy. For each release, back up existing data, set the exact published tag and stop if migrations fail.
+
+```sh
+export JDG_IMAGE=YOUR_USER/jdg-backend:YOUR_FULL_COMMIT_SHA
+export COMPOSE_FILE=compose.production.yaml
+docker compose pull &&
+docker compose run --rm backend ./node_modules/.bin/prisma migrate deploy &&
+docker compose up -d
+docker compose logs --tail 50 backend
+curl -fsS https://api.example.com/health
+curl -fsS https://api.example.com/ready
+```
+
+For Cloudflare Pages use the full repository, root `application/frontend`, build `bun run build`, output `dist`, and set VITE_API_URL to the API HTTPS origin before building. Attach the web domain used for FRONTEND_ORIGIN. Test sign-in, generation (uses credits), reload history, download and deletion with a test account.

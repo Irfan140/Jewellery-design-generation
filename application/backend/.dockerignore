@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!package.json
+!bun.lock
+!bunfig.toml
+!prisma/
+!prisma/**
+!prisma.config.ts
+!tsconfig.json
+!index.ts
+!src/
+!src/**
+src/generated
+**/.env*
