@@ -28,7 +28,16 @@ export default function appConfig(): ExpoConfig {
     version: '1.0.0',
     scheme: variant === 'prod' ? 'jdgstudio' : `jdgstudio-${variant}`,
     ios: { bundleIdentifier: id },
-    android: { package: id },
+    icon: './assets/icon.png',
+    web: { favicon: './assets/favicon.png' },
+    android: {
+      package: id,
+      adaptiveIcon: {
+        foregroundImage: './assets/adaptive.png',
+        monochromeImage: './assets/monochrome.png',
+        backgroundColor: '#211812',
+      },
+    },
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     plugins: [
