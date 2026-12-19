@@ -1,7 +1,8 @@
 # JDG mobile
 
 Expo SDK 55 with React Native 0.83, Expo Router, TypeScript and React Native
-StyleSheet. Install with `bun install --frozen-lockfile` from this directory.
+StyleSheet. Use Bun 1.4.5 to match all three EAS profiles.
+Install with `bun install --frozen-lockfile` from this directory.
 Use `bun run android` with an Android SDK or `bun run ios` on macOS with Xcode
 to build the development client. Start Metro with `bun run start`.
 
@@ -81,3 +82,30 @@ identifiers and callback scheme using APP_VARIANT from the EAS profile.
 Local Metro defaults to dev. Use `APP_VARIANT=prev bunx expo config --type public`
 to inspect preview settings. Set `EXPO_PUBLIC_API_URL` separately in each EAS
 environment. Rebuild native clients after changing identifiers or schemes.
+
+## Native Google sign-in
+
+Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID to the backend GOOGLE_CLIENT_ID in
+.env.development and each EAS environment. Never copy the client secret.
+In the same Google Cloud project register Android OAuth clients for each
+package above and its signing certificate SHA-1 (EAS credentials, local
+debug and Play signing keys can differ). No Firebase files are needed.
+For iOS register each bundle ID and set EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
+per environment before building. Rebuild for native configuration changes.
+Web keeps the existing browser callback. Native clients exchange the Google
+ID token for a Better Auth session and stay on the original route.
+
+## EAS builds and updates
+
+Run `bun run build:development:android` for the Android development client.
+Substitute preview or production for development, and ios or all for android.
+Install a fresh native build after adding Google Sign-In, Updates or Observe.
+
+Each profile uses its own update channel. Use the matching variant and EAS
+environment when publishing. For example, after testing a preview build,
+run `APP_VARIANT=prev eas update --channel preview --environment preview`
+to publish compatible JavaScript and assets to preview clients. The fingerprint
+runtime policy requires a new build when native dependencies change.
+Expo Observe records launch metrics when the root renders and fonts finish
+loading or fall back. Check Observe in the JDG Expo dashboard after release
+build launches. No user identifiers or prompts are added to metrics.

@@ -1,12 +1,14 @@
 import { Fragment, useState, type PropsWithChildren } from 'react'
-import { Platform, View } from 'react-native'
+import { View } from 'react-native'
 import { useLocalSearchParams, usePathname } from 'expo-router'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { LogOut } from 'lucide-react-native'
-import { auth, base, callbackURL as nativeCallback } from '@/lib/auth'
+import { auth, base } from '@/lib/auth'
 import { Button, Copy, layout, Page } from '@/components/ui'
 import { Field } from '@/components/Field'
+
+import { signInGoogle, clearGoogleAccount } from '@/lib/google'
 
 function Login({ back }: { back: boolean }) {
   const [register, toggle] = useState(false)
@@ -45,18 +47,8 @@ function Login({ back }: { back: boolean }) {
     clearErrors()
     try {
       const suffix = sample && /^\d+$/.test(sample) ? '?sample=' + sample : ''
-      const callbackURL =
-        Platform.OS === 'web'
-          ? window.location.origin + pathname + suffix
-          : nativeCallback
-      const result = await auth.signIn.social({
-        provider: 'google',
-        callbackURL,
-        errorCallbackURL: callbackURL,
-      })
-      if (result.error) fail('Google sign-in is unavailable. Try email instead.')
-      else if (Platform.OS !== 'web' && !(await auth.getSession()).data)
-        fail('Google sign-in was cancelled or could not be completed.')
+      const message = await signInGoogle(pathname + suffix)
+      if (message) fail(message)
     } catch {
       fail()
     } finally {
@@ -178,7 +170,9 @@ function Account() {
   async function logout() {
     setBusy(true)
     try {
-      setError(Boolean((await auth.signOut()).error))
+      const result = await auth.signOut()
+      setError(Boolean(result.error))
+      if (!result.error) await clearGoogleAccount().catch(() => {})
     } catch {
       setError(true)
     } finally {

@@ -1,26 +1,35 @@
 {
+  "cli": {
+    "appVersionSource": "remote"
+  },
   "build": {
     "development": {
+      "bun": "1.4.5",
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
       "env": {
         "APP_VARIANT": "dev"
-      }
+      },
+      "channel": "development"
     },
     "preview": {
+      "bun": "1.4.5",
       "distribution": "internal",
       "environment": "preview",
       "env": {
         "APP_VARIANT": "prev"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
+      "bun": "1.4.5",
       "autoIncrement": true,
       "environment": "production",
       "env": {
         "APP_VARIANT": "prod"
-      }
+      },
+      "channel": "production"
     }
   }
 }

@@ -7,7 +7,6 @@ import { apiOrigin } from './origin'
 
 const scheme = Platform.OS === 'web' ? 'jdgstudio' : Constants.expoConfig?.scheme
 if (typeof scheme !== 'string') throw new Error('Missing JDG app scheme')
-export const callbackURL = scheme + '://auth-complete'
 
 export const base = apiOrigin(process.env.EXPO_PUBLIC_API_URL, __DEV__)
 export const auth = createAuthClient({
