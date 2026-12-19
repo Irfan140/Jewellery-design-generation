@@ -4,7 +4,7 @@ import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { Sparkles, SlidersHorizontal, LoaderCircle, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
 import gallery from '../../../shared/gallery.json'
-import { buildPrompt, defaults, options } from '../../../shared/studio'
+import { buildPrompt, defaults, options, type Choices } from '../../../shared/studio'
 import { request, type Design, type Settings } from '../lib/api'
 import { Button } from '../components/ui'
 import { DesignView } from './Library'
@@ -37,6 +37,8 @@ export function Studio() {
 function Editor({ initial }: { initial: Settings }) {
   const cache = useQueryClient()
   const [prompt, set] = useState(initial.prompt)
+  const [choices, choose] = useState<Choices>({})
+  const text = buildPrompt(prompt, choices)
   const [example, cycle] = useState(0)
   const generate = useMutation({
     mutationFn: (settings: Settings) => request<Design>('', 'POST', settings),
@@ -49,11 +51,6 @@ function Editor({ initial }: { initial: Settings }) {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const values = new FormData(e.currentTarget)
-    const text = buildPrompt(prompt, {
-      Style: String(values.get('Style') ?? ''),
-      Metal: String(values.get('Metal') ?? ''),
-      Stone: String(values.get('Stone') ?? ''),
-    })
     if (!prompt.trim() || generate.isPending) return
     if (text.length > 500)
       return toast.error(
@@ -99,7 +96,7 @@ function Editor({ initial }: { initial: Settings }) {
             {Object.entries(options).map(([key, list]) => (
               <label key={key}>
                 {key}
-                <select name={key}>
+                <select name={key} onChange={(e) => choose({ ...choices, [key]: e.target.value })}>
                   <option value="">Any</option>
                   {list.map((x) => (
                     <option key={x}>{x}</option>
@@ -108,6 +105,9 @@ function Editor({ initial }: { initial: Settings }) {
               </label>
             ))}
           </div>
+          {prompt.trim() && text !== prompt.trim() && (
+            <p className="meta"><strong>Generation prompt</strong> · {text}</p>
+          )}
           <details>
             <summary>
               <SlidersHorizontal />

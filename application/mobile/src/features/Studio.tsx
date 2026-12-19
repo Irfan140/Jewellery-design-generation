@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react-native'
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics'
-import { options, defaults, type Settings } from '@shared/studio'
+import { buildPrompt, options, defaults, type Settings } from '@shared/studio'
 import { generation, formValues, type Choices } from '@/schemas/studio'
 import { useTheme } from '@/theme'
 import { samples } from '@/lib/art'
@@ -57,6 +57,7 @@ function Options({ choices, set }: { choices: Choices; set: (value: Choices) => 
 function Editor({ initial }: { initial: Settings }) {
   const [values, set] = useState(() => formValues(initial))
   const [choices, choose] = useState<Choices>({})
+  const text = buildPrompt(values.prompt, choices)
   const [advanced, toggle] = useState(false)
   const [example, cycle] = useState(0)
   const cache = useQueryClient()
@@ -100,6 +101,9 @@ function Editor({ initial }: { initial: Settings }) {
         </View>
       </View>
       <Options choices={choices} set={choose} />
+      {values.prompt.trim() && text !== values.prompt.trim() ? (
+        <Copy variant="meta">Generation prompt · {text}</Copy>
+      ) : null}
       <Button
         title="Advanced settings"
         kind="outline"

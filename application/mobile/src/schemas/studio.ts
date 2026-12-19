@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { buildPrompt, defaults, options, type Settings } from '../../../shared/studio'
+import { buildPrompt, defaults, type Choices, type Settings } from '../../../shared/studio'
 
-export type Choices = Partial<Record<keyof typeof options, string>>
+export type { Choices }
 export function formValues(input: Settings = defaults) {
   return {
     prompt: input.prompt,
