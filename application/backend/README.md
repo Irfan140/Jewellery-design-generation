@@ -114,8 +114,11 @@ bytes with an object key. Rerun after an interruption. Keep the same bucket
 and credentials configured while any rows reference R2. Back up both stores.
 Switching to postgres alone cannot restore offloaded bytes. Cleanup retries
 queued deletions including account cascades. Run periodically and after
-outages. Interrupted uploads can leave unreferenced objects, so reconcile
-bucket inventory against the database before removing orphan files.
+outages. Apply the image_upload migration before starting the new backend.
+Each upload registers its key before writing either file. Saving the design
+clears that record atomically. Cleanup queues unclaimed uploads after one
+hour. Under normal idle scheduling, recovery can take up to two hours.
+Older untracked objects still require manual inventory reconciliation.
 
 ## Generation and login limits
 
@@ -146,7 +149,8 @@ Express quotas. The counters govern dispatches, not exact GPU billing.
 - Pino records request IDs, warnings on 429, errors on 5xx, and failed
   dependency names. Monitor the backend output for repeated errors. No
   external alert service is configured.
-- With R2 enabled, cleanup runs on startup, on deletion and every minute.
+- With R2 enabled, cleanup runs on startup, on design deletion and hourly
+  when idle. Full batches trigger another scheduled pass after one minute.
   Each pass attempts up to 50 queued designs. A failed key stays queued.
   Run the manual cleanup command above to process a full pass.
 
@@ -174,7 +178,7 @@ the original and .webp object for every referenced key. Test restores regularly.
 For recovery, stop all JDG servers and workers. Restore into an empty database
 using `pg_restore --exit-on-error --no-owner --no-acl -d jdg_recovery "$archive"`
 with PostgreSQL connection settings pointing at the recovery host. Restore
-objects into a separate private bucket. Review image_cleanup before starting
+objects into a separate private bucket. Review image_cleanup and image_upload before starting
 any worker and invalidate restored sessions. Point a staging backend at the
 recovered pair, apply pending migrations, check readiness and verify image
 ownership, previews and downloads. Switch traffic only after those checks.

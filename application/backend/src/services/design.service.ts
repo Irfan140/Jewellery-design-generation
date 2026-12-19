@@ -18,16 +18,30 @@ export function designService(
 ) {
   const worker = store && cleanupWorker(repo, store, onCleanupError)
   const drain = async () => {
-    await worker?.run().catch(() => onCleanupError(0))
+    try {
+      return await worker?.run()
+    } catch {
+      onCleanupError(0)
+      return false
+    }
   }
   const active = new Set<string>()
   return {
-    startCleanup(intervalMs = 60_000) {
+    startCleanup(idleMs = 3_600_000) {
       if (!worker) return () => {}
-      void drain()
-      const timer = setInterval(() => void drain(), intervalMs)
-      timer.unref()
-      return () => clearInterval(timer)
+      let stopped = false
+      let timer: ReturnType<typeof setTimeout> | undefined
+      async function poll() {
+        const more = await drain()
+        if (stopped) return
+        timer = setTimeout(poll, more ? 60_000 : idleMs)
+        timer.unref()
+      }
+      void poll()
+      return () => {
+        stopped = true
+        clearTimeout(timer)
+      }
     },
     async create(userId: string, input: CreateDesign) {
       if (active.has(userId)) throw new ApiError(409, 'GENERATION_IN_PROGRESS')
@@ -39,12 +53,7 @@ export function designService(
         const image = store
           ? { objectKey: await upload(repo, store, png, thumbnail), png: null, thumbnail: null }
           : { objectKey: null, png, thumbnail }
-        try {
-          return presentDesign(await repo.create({ ...input, ...result, ...image, userId }))
-        } catch (error) {
-          if (image.objectKey) await repo.queueUnused(image.objectKey).catch(() => {})
-          throw error
-        }
+        return presentDesign(await repo.create({ ...input, ...result, ...image, userId }))
       } finally {
         active.delete(userId)
       }

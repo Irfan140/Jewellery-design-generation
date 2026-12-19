@@ -116,3 +116,11 @@ model UserLiveUsage {
 
   @@map("user_live_usage")
 }
+
+model ImageUpload {
+  objectKey String   @id
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("image_upload")
+}
