@@ -94,3 +94,18 @@ For iOS register each bundle ID and set EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
 per environment before building. Rebuild for native configuration changes.
 Web keeps the existing browser callback. Native clients exchange the Google
 ID token for a Better Auth session and stay on the original route.
+
+## EAS builds and updates
+
+Run `bun run build:development:android` for the Android development client.
+Substitute preview or production for development, and ios or all for android.
+Install a fresh native build after adding Google Sign-In, Updates or Observe.
+
+Each profile uses its own update channel. Use the matching variant and EAS
+environment when publishing. For example, after testing a preview build,
+run `APP_VARIANT=prev eas update --channel preview --environment preview`
+to publish compatible JavaScript and assets to preview clients. The fingerprint
+runtime policy requires a new build when native dependencies change.
+Expo Observe records launch metrics when the root renders and fonts finish
+loading or fall back. Check Observe in the JDG Expo dashboard after release
+build launches. No user identifiers or prompts are added to metrics.

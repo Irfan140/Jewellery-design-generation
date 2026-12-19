@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { AppMetrics, AppMetricsRoot } from 'expo-observe'
 import { Workspace } from '@/components/Workspace'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { Stack } from 'expo-router'
@@ -16,14 +18,20 @@ export default function Root() {
     Inter: Inter_400Regular,
     InterMedium: Inter_500Medium,
   })
-  if (!ready && !error) return null
+  const interactive = ready || Boolean(error)
+  useEffect(() => {
+    if (interactive) AppMetrics.markInteractive()
+  }, [interactive])
+  if (!interactive) return null
   return (
-    <GestureHandlerRootView style={layout.grow}>
-      <ThemeProvider>
-        <Workspace>
-          <Stack screenOptions={{ headerShown: false }} />
-        </Workspace>
-      </ThemeProvider>
-    </GestureHandlerRootView>
+    <AppMetricsRoot>
+      <GestureHandlerRootView style={layout.grow}>
+        <ThemeProvider>
+          <Workspace>
+            <Stack screenOptions={{ headerShown: false }} />
+          </Workspace>
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    </AppMetricsRoot>
   )
 }

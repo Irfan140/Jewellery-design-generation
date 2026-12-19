@@ -17,6 +17,7 @@ export default function appConfig(): ExpoConfig {
       ]
     : []
 
+  const projectId = '348e6a80-da0d-4e56-89c7-c65a5705e6ee'
   const names = { dev: 'JDG Dev', prev: 'JDG Preview', prod: 'JDG' }
   const id = variant === 'prod' ? 'com.irfan140.jdgstudio' : `com.irfan140.jdgstudio.${variant}`
 
@@ -24,7 +25,9 @@ export default function appConfig(): ExpoConfig {
     name: names[variant],
     slug: 'jdg-studio',
     owner: 'irfan140',
-    extra: { eas: { projectId: '348e6a80-da0d-4e56-89c7-c65a5705e6ee' } },
+    extra: { eas: { projectId } },
+    updates: { url: `https://u.expo.dev/${projectId}` },
+    runtimeVersion: { policy: 'fingerprint' },
     version: '1.0.0',
     scheme: variant === 'prod' ? 'jdgstudio' : `jdgstudio-${variant}`,
     ios: { bundleIdentifier: id },
