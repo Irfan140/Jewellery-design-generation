@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { useQueryClient, useMutation, useMutationState, useQuery } from '@tanstack/react-query'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Sparkles, SlidersHorizontal, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
 import gallery from '../../../shared/gallery.json'
 import { generationStatus, variation, buildPrompt, defaults, options, type Choices } from '../../../shared/studio'
-import { request, type Design, type Settings } from '../lib/api'
+import { request, type Design } from '../lib/api'
+import { createDraft, useStudio } from '../lib/studio'
 import { Button } from '../components/ui'
 import { DesignView } from './Library'
 
@@ -19,20 +20,18 @@ export function Studio() {
     queryFn: () => request<Design>('/' + id),
     enabled: !!id,
   })
-  if (id && !q.data)
+  const { key } = useLocation()
+  const { draft: { sourceKey: loaded }, setDraft, generate } = useStudio()
+  const preset = sample || id
+  const reset = generate.reset
+  useEffect(() => {
+    if (!preset || loaded === key || (id && !q.data)) return
+    setDraft(createDraft(q.data ?? { ...defaults, prompt: sample.prompt, seed: sample.seed }, key))
+    if (!generate.isPending) reset()
+  }, [preset, loaded, key, id, q.data, sample, setDraft, generate.isPending, reset])
+  if (preset && loaded !== key)
     return <p className="wrap blockSpace">{q.error?.message || 'Loading settings…'}</p>
-  return (
-    <Editor
-      key={params.toString()}
-      initial={
-        q.data ?? {
-          ...defaults,
-          prompt: sample?.prompt ?? '',
-          seed: sample?.seed,
-        }
-      }
-    />
-  )
+  return <Editor />
 }
 function Progress({ started }: { started: number }) {
   const [now, tick] = useState(Date.now)
@@ -54,30 +53,14 @@ function Progress({ started }: { started: number }) {
   )
 }
 
-function Editor({ initial }: { initial: Settings }) {
-  const cache = useQueryClient()
-  const [prompt, set] = useState(initial.prompt)
-  const [choices, choose] = useState<Choices>({})
+function Editor() {
+  const { draft, setDraft, generate } = useStudio()
+  const { prompt, choices } = draft
   const text = buildPrompt(prompt, choices)
   const [example, cycle] = useState(0)
-  const [started] = useMutationState({
-    filters: { mutationKey: ['generate-design'], status: 'pending' },
-    select: (mutation) => mutation.state.submittedAt,
-  })
-  const generate = useMutation({
-    mutationKey: ['generate-design'],
-    retry: false,
-    mutationFn: (settings: Settings) => request<Design>('', 'POST', settings),
-    onSuccess: (d) => {
-      void cache.invalidateQueries({ queryKey: ['designs'] })
-      cache.setQueryData(['designs', d.id], d)
-      toast.success('Your design is ready')
-    },
-  })
-  const busy = generate.isPending || started !== undefined
+  const busy = generate.isPending
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const values = new FormData(e.currentTarget)
     if (!prompt.trim() || busy) return
     if (text.length > 500)
       return toast.error(
@@ -85,11 +68,11 @@ function Editor({ initial }: { initial: Settings }) {
       )
     generate.mutate({
       prompt: text,
-      negativePrompt: String(values.get('negativePrompt')),
-      strength: Number(values.get('strength')),
-      steps: Number(values.get('steps')),
-      guidanceScale: Number(values.get('guidanceScale')),
-      seed: values.get('seed') ? Number(values.get('seed')) : undefined,
+      negativePrompt: draft.negativePrompt,
+      strength: Number(draft.strength),
+      steps: Number(draft.steps),
+      guidanceScale: Number(draft.guidanceScale),
+      seed: draft.seed ? Number(draft.seed) : undefined,
     })
   }
   return (
@@ -103,7 +86,7 @@ function Editor({ initial }: { initial: Settings }) {
               type="button"
               className="textlink"
               onClick={() => {
-                set(gallery[example].prompt)
+                setDraft({ ...draft, prompt: gallery[example].prompt })
                 cycle((example + 1) % gallery.length)
               }}
             >
@@ -116,14 +99,16 @@ function Editor({ initial }: { initial: Settings }) {
             required
             maxLength={500}
             value={prompt}
-            onChange={(e) => set(e.target.value)}
+            onChange={(e) => setDraft({ ...draft, prompt: e.target.value })}
             placeholder="A pair of delicate gold hoops with tiny emerald drops…"
           />
           <div className="grid grid-cols-3 gap-3">
             {Object.entries(options).map(([key, list]) => (
               <label key={key}>
                 {key}
-                <select name={key} onChange={(e) => choose({ ...choices, [key]: e.target.value })}>
+                <select name={key}
+                  value={choices[key as keyof Choices] ?? ''}
+                  onChange={(e) => setDraft({ ...draft, choices: { ...choices, [key]: e.target.value } })}>
                   <option value="">Any</option>
                   {list.map((x) => (
                     <option key={x}>{x}</option>
@@ -146,7 +131,8 @@ function Editor({ initial }: { initial: Settings }) {
                 <input
                   name="negativePrompt"
                   maxLength={500}
-                  defaultValue={initial.negativePrompt}
+                  value={draft.negativePrompt}
+                  onChange={(e) => setDraft({ ...draft, negativePrompt: e.target.value })}
                   placeholder="What to avoid"
                 />
               </label>
@@ -168,7 +154,8 @@ function Editor({ initial }: { initial: Settings }) {
                     min={min}
                     max={max}
                     step={step}
-                    defaultValue={initial[k]}
+                    value={draft[k]}
+                    onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
                   />
                 </label>
               ))}
@@ -194,7 +181,7 @@ function Editor({ initial }: { initial: Settings }) {
         </form>
         <div className="canvas">
           {busy ? (
-            <Progress started={started ?? generate.submittedAt} />
+            <Progress started={generate.submittedAt} />
           ) : generate.data ? (
             <div className="stack">
               <DesignView id={generate.data.id} />

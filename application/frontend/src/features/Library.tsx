@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowRight, Download, Heart, Expand, Trash2, RotateCcw, Plus } from 'lucide-react'
 import { toast } from 'sonner'
+import { useStudio } from '../lib/studio'
 import { auth, base, failure, request, useDesigns, type Design } from '../lib/api'
 import { Button, Modal } from '../components/ui'
 export function DesignView({ id, close }: { id: string; close?: () => void }) {
   const cache = useQueryClient()
   const [zoom, setZoom] = useState(false)
+  const { generate } = useStudio()
   const [deleting, setDeleting] = useState(false)
   const q = useQuery({ queryKey: ['designs', id], queryFn: () => request<Design>('/' + id) })
   const mutate = useMutation({
@@ -20,6 +22,7 @@ export function DesignView({ id, close }: { id: string; close?: () => void }) {
     },
     onError: failure,
     onSuccess: (_, remove) => {
+      if (remove && generate.data?.id === id) generate.reset()
       if (remove) close?.()
       toast.success(
         remove

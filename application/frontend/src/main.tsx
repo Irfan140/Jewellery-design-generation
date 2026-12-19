@@ -14,6 +14,7 @@ import {
 import { Moon, Sun, Menu, X, UserRound, ArrowUpRight } from 'lucide-react'
 import { Toaster } from 'sonner'
 import { LazyMotion, MotionConfig } from 'motion/react'
+import { StudioContext, useStudioWorkspace } from './lib/studio'
 import { auth, createCache } from './lib/api'
 import { Home, Gallery } from './features/Home'
 const Auth = lazy(() => import('./features/Auth').then((m) => ({ default: m.Auth })))
@@ -27,13 +28,17 @@ import './style.css'
 
 const loadAnimation = () => import('./lib/motion').then((m) => m.default)
 // Each signed-in user gets a separate cache, including pending generation results.
-function Workspace() {
+function Workspace({ children }: { children: React.ReactNode }) {
   const [client] = useState(createCache)
   return (
     <QueryClientProvider client={client}>
-      <Outlet />
+      <StudioProvider>{children}</StudioProvider>
     </QueryClientProvider>
   )
+}
+function StudioProvider({ children }: { children: React.ReactNode }) {
+  const workspace = useStudioWorkspace()
+  return <StudioContext.Provider value={workspace}>{children}</StudioContext.Provider>
 }
 function Private() {
   const { data, isPending, error } = auth.useSession()
@@ -47,7 +52,7 @@ function Private() {
       </div>
     )
   return data ? (
-    <Workspace key={data.user.id} />
+    <Outlet />
   ) : (
     <Navigate replace to={'/login?next=' + encodeURIComponent(l.pathname + l.search)} />
   )
@@ -148,22 +153,24 @@ function App() {
         </div>
       </header>
       <main>
-        <Suspense fallback={<p className="wrap blockSpace">Loading…</p>}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/login" element={<Auth key="login" />} />
-            <Route path="/signup" element={<Auth key="signup" signup />} />
-            <Route element={<Private />}>
-              <Route path="/dashboard" element={<Library dashboard key="dashboard" />} />
-              <Route path="/studio" element={<Studio />} />
-              <Route path="/history" element={<Library key="history" />} />
-              <Route path="/favourites" element={<Library key="favourites" favorite />} />
-              <Route path="/profile" element={<Profile />} />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
+        <Workspace key={user?.id}>
+          <Suspense fallback={<p className="wrap blockSpace">Loading…</p>}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/gallery" element={<Gallery />} />
+              <Route path="/login" element={<Auth key="login" />} />
+              <Route path="/signup" element={<Auth key="signup" signup />} />
+              <Route element={<Private />}>
+                <Route path="/dashboard" element={<Library dashboard key="dashboard" />} />
+                <Route path="/studio" element={<Studio />} />
+                <Route path="/history" element={<Library key="history" />} />
+                <Route path="/favourites" element={<Library key="favourites" favorite />} />
+                <Route path="/profile" element={<Profile />} />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </Workspace>
       </main>
       <footer>
         <div className="wrap row">
