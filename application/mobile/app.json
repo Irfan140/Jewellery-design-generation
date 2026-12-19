@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "JDG",
+    "slug": "jdg-studio",
+    "version": "1.0.0",
+    "scheme": "jdgstudio",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "com.irfan140.jdgstudio" },
+    "android": { "package": "com.irfan140.jdgstudio" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "Save your JDG designs to Photos.",
+          "granularPermissions": []
+        }
+      ]
+    ]
+  }
+}
