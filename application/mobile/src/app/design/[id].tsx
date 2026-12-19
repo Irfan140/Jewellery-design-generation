@@ -1,3 +1,5 @@
+import { Zoom } from '@/components/Zoom'
+import { ExportButtons } from '@/components/ExportButtons'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
@@ -51,7 +53,10 @@ function Details({ id }: { id: string }) {
           onPress={() => update.mutate('favorite')}
         />
       </View>
-      <PrivateImage design={data} />
+      <Zoom>
+        <PrivateImage design={data} />
+      </Zoom>
+      <ExportButtons id={data.id} />
       <Copy>{data.prompt}</Copy>
       {!!data.negativePrompt && <Copy variant="meta">Avoid {data.negativePrompt}</Copy>}
       <Copy variant="meta">
