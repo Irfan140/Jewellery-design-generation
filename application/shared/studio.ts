@@ -79,3 +79,37 @@ export function buildPrompt(prompt: string, choices: Choices) {
   if (additions.length) text = text.replace(/[.,]+$/, '')
   return [text, ...additions].filter(Boolean).join(', ')
 }
+
+export function variation({
+  prompt,
+  negativePrompt,
+  guidanceScale,
+  strength,
+  steps,
+  seed,
+}: Design): Settings {
+  // Choose uniformly from the other unsigned 32-bit seeds.
+  const candidate = Math.floor(Math.random() * 4294967295)
+  return {
+    prompt,
+    negativePrompt,
+    guidanceScale,
+    strength,
+    steps,
+    seed: candidate >= seed ? candidate + 1 : candidate,
+  }
+}
+
+export function generationStatus(started: number, now: number) {
+  const seconds = Math.max(0, Math.floor((now - started) / 1000))
+  const elapsed = [Math.floor(seconds / 60), seconds % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
+  const message =
+    seconds < 10
+      ? 'Your design will be saved in History.'
+      : seconds < 60
+        ? 'The model may be warming up. The first design can take a few minutes.'
+        : 'Still waiting for the result. Check History before trying again.'
+  return { elapsed, message }
+}
