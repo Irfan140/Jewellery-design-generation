@@ -44,3 +44,13 @@ The silent backup walkthrough uses a fixed gallery image and disposable account.
 **Does Hugging Face generate the image?** Hugging Face stores the weights. Modal caches the file, verifies its digest and runs the model on a T4. A mismatch stops loading. A warm worker can reuse its pipeline.
 
 **How would you roll back a model change?** Restore the previous Hub commit and matching digest in the inference configuration, redeploy and verify a known prompt and seed. The version manifest documents the selection. Editing the manifest alone has no effect on a running worker.
+
+## Production questions for v1.2.1
+
+**What happens when I leave Studio during generation?** The client keeps the request and draft across page navigation. The server saves successful designs to History. Closing the app is a separate case. The interface does not guarantee that an interrupted request will finish.
+
+**Why use two storage services?** Neon supports queries by owner, date and favourite status. R2 holds the larger image files. Before upload, the backend records a temporary key. A successful database transaction saves the design and clears that key. Cleanup can recover abandoned uploads after a grace period.
+
+**What did you verify on the live site?** At desktop and phone browser widths, all 12 gallery images loaded and the selected sample survived a sign-in page reload. That check ended before login. The backend passed readiness. Neither test measures model quality or proves that backups can be restored.
+
+**What does application rollback restore?** The previous Docker image. Applied schema migrations remain, so a safe rollout requires backward-compatible changes and a database recovery plan.

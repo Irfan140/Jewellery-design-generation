@@ -26,7 +26,7 @@ The browser already has a session cookie. This diagram follows one successful ge
 \msg{dashed}{db}{api}{16.15}{PNG}
 \msg{dashed}{api}{ui}{17.05}{200 image/png}
 \end{tikzpicture}
-\caption{Solid arrows show calls. Dashed arrows show responses. The API checks the session again on image retrieval. The browser only receives the owner's image.}
+\caption{This sequence uses local PostgreSQL image storage. Production uses R2. The API checks the session again on image retrieval. The browser only receives the owner's image.}
 \end{figure}
 \subsection{Failure behaviour}
 A missing session returns HTTP 401. A request for another user's design returns 404. The application returns 429 when a generation limit is reached. An inference timeout returns 504 and releases the per-user generation lock.
