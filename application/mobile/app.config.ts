@@ -13,6 +13,8 @@ export default function appConfig(): ExpoConfig {
   return {
     name: names[variant],
     slug: 'jdg-studio',
+    owner: 'irfan140',
+    extra: { eas: { projectId: '348e6a80-da0d-4e56-89c7-c65a5705e6ee' } },
     version: '1.0.0',
     scheme: variant === 'prod' ? 'jdgstudio' : `jdgstudio-${variant}`,
     ios: { bundleIdentifier: id },
