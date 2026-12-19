@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
-import gallery from '../lib/gallery.json'
+import gallery from '../../../shared/gallery.json'
 import { Button, Modal } from '../components/ui'
 const slides = [
   ['Emerald Nocturne', 'Emerald pear drops set in ornate gold and diamonds'],
