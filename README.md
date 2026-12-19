@@ -113,3 +113,23 @@ Generated PDFs, videos and ZIP archives in `outputs/` are local artifacts. See [
 JDG uses one GitHub release for the repository and separate [Hugging Face tags](https://huggingface.co/Irfan140/JDG-SD15-LoRA/tree/v1.0.0) for the adapter. See the [changelog](CHANGELOG.md) for changes since the latest release and [versions.json](versions.json) for the selected weights and dataset metadata checksum.
 
 When switching adapters, update the Modal revision and expected checksum together, verify the weights and run the inference tests. Record the selection in the manifest and changelog. The manifest documents the configuration. Editing it alone does not change the deployed model.
+
+## Production monitoring
+
+[GitHub Actions](.github/workflows/monitor.yml) checks the home and Studio HTML and API liveness every 15 minutes on the default branch. The hourly and manual runs also check readiness (Neon, R2 and Modal metadata). These probes can wake services but do not generate images. Three failed attempts fail the workflow. Enable GitHub Actions failure notifications to receive alerts. A successful probe does not verify login or browser rendering.
+
+The Lightsail timer in [scripts/monitoring](scripts/monitoring) samples the shared host every five minutes. It writes to the local journal and exits with an error below 100 MiB available RAM or 10% free swap, at 85% root disk usage, or above twice the CPU count in 15-minute load. It does not send external notifications or restart services.
+
+```sh
+systemctl list-timers jdg-resources.timer
+sudo journalctl -u jdg-resources.service --since today --no-pager
+```
+
+To install on a replacement Ubuntu VPS, run from the monitoring directory.
+
+```sh
+sudo install -D -m 0644 resources.sh /usr/local/lib/jdg-monitor/resources.sh
+sudo install -m 0644 jdg-resources.service jdg-resources.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now jdg-resources.timer
+```
