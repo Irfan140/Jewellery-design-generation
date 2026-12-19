@@ -109,3 +109,12 @@ runtime policy requires a new build when native dependencies change.
 Expo Observe records launch metrics when the root renders and fonts finish
 loading or fall back. Check Observe in the JDG Expo dashboard after release
 build launches. No user identifiers or prompts are added to metrics.
+
+## Android builds on GitHub Actions
+
+After the workflow reaches main, open Actions → Android Build → Run workflow. Select a trusted branch and a profile. Preview (default) creates an installable APK, development creates a Metro development client APK, and production creates a Play Store AAB and increments the remote build number. Download the signed file from the run's Artifacts section within seven days. The workflow runs manually and does not submit to Google Play.
+
+- Add an Expo access token with JDG project access as the GitHub Actions repository secret `EXPO_TOKEN`. Keep the token out of the app and Git.
+- Use the existing EAS environments and Android signing keys. Check the public API URL and Google web client ID for each profile. Local EAS builds cannot read variables with Secret visibility. Register each package and its signing SHA-1 with Google.
+- If a profile has no Android keystore, run `eas credentials -p android` interactively from this directory to set it up before starting the workflow. Preserve existing keys.
+- GitHub hosts compilation. EAS supplies project metadata and managed signing credentials. Treat artifacts as shareable with repository readers. This workflow does not change the existing EAS cloud build scripts.

@@ -46,6 +46,10 @@ export default function appConfig(): ExpoConfig {
     plugins: [
       ...googlePlugins,
       'expo-router',
+      [
+        'expo-splash-screen',
+        { image: './assets/adaptive.png', imageWidth: 200, backgroundColor: '#211812' },
+      ],
       'expo-font',
       'expo-secure-store',
       'expo-web-browser',
