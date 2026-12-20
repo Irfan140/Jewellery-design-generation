@@ -7,7 +7,7 @@
 - Added recovery for interrupted R2 uploads. Cleanup checks for abandoned uploads after a one-hour grace period and polls hourly when idle. Deleting a design still triggers immediate cleanup.
 - Added scheduled uptime checks and a Lightsail resource monitor. Backend checks now run before Docker publishing, and unrelated merges no longer block deployment.
 - The updated Lightsail script retains three local backend tags, including the current and rollback versions, and protects additional images used by containers.
-- **Upgrade:** Apply the `20261220000000_image_upload` migration before starting the backend. Existing Lightsail installations need the [updated deployment script](https://github.com/Irfan140/Jewellery-design-generation/blob/v1.2.1/application/backend/README.md#jdg-image-retention-on-lightsail) for image retention.
+- **Upgrade:** Apply the `20261220000000_image_upload` migration before starting the backend. Existing Lightsail installations need the [updated deployment script](https://github.com/Irfan140/jdg-studio/blob/v1.2.1/application/backend/README.md#jdg-image-retention-on-lightsail) for image retention.
 - The [LoRA adapter](https://huggingface.co/Irfan140/JDG-SD15-LoRA/tree/v1.0.0) remains at v1.0.0. Model weights and dataset metadata are unchanged.
 
 ## v1.2.0 — 2026-12-19
@@ -26,7 +26,7 @@
 - Added [versions.json](versions.json) to record the latest application release, selected model and local dataset metadata checksum.
 - Updated the report, deployment diagram, slides and viva guide to explain independent model versioning and the live deployment check.
 
-## [v1.0.0](https://github.com/Irfan140/Jewellery-design-generation/releases/tag/v1.0.0)
+## [v1.0.0](https://github.com/Irfan140/jdg-studio/releases/tag/v1.0.0)
 
 - Released the earring design studio with email and Google sign-in, design history, comparison, favourites and PNG downloads.
 - Included local mock generation and live Modal inference using the original 1,200-step SD 1.5 LoRA adapter. This release uploaded the local weights during deployment.
