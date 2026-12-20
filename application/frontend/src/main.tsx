@@ -17,6 +17,8 @@ import { LazyMotion, MotionConfig } from 'motion/react'
 import { StudioContext, useStudioWorkspace } from './lib/studio'
 import { auth, createCache } from './lib/api'
 import { Home, Gallery } from './features/Home'
+const Privacy = lazy(() => import('./features/Privacy').then((m) => ({ default: m.Privacy })))
+const DeleteAccount = lazy(() => import('./features/Privacy').then((m) => ({ default: m.DeleteAccount })))
 const Auth = lazy(() => import('./features/Auth').then((m) => ({ default: m.Auth })))
 const Library = lazy(() => import('./features/Library').then((m) => ({ default: m.Library })))
 const Profile = lazy(() => import('./features/Library').then((m) => ({ default: m.Profile })))
@@ -160,6 +162,8 @@ function App() {
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/login" element={<Auth key="login" />} />
               <Route path="/signup" element={<Auth key="signup" signup />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/delete-account" element={<DeleteAccount />} />
               <Route element={<Private />}>
                 <Route path="/dashboard" element={<Library dashboard key="dashboard" />} />
                 <Route path="/studio" element={<Studio />} />
@@ -176,7 +180,11 @@ function App() {
         <div className="wrap row">
           <Brand />
           <span>Imagine it. Design it. Make it yours.</span>
-          <Link to="/studio">Design studio ↗</Link>
+          <div className="flex flex-wrap gap-5">
+            <Link to="/privacy">Privacy policy</Link>
+            <Link to="/delete-account">Delete account</Link>
+            <Link to="/studio">Design studio ↗</Link>
+          </div>
         </div>
       </footer>
       <Toaster theme={dark ? 'dark' : 'light'} />
