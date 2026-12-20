@@ -1,5 +1,5 @@
 import { Fragment, useState, type PropsWithChildren } from 'react'
-import { Modal, StyleSheet, View } from 'react-native'
+import { Alert, Linking, Modal, StyleSheet, View } from 'react-native'
 import { useLocalSearchParams, usePathname } from 'expo-router'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -142,6 +142,19 @@ function Login({ close }: { close: () => void }) {
   )
 }
 
+function PrivacyLinks() {
+  function open(path: 'privacy' | 'delete-account') {
+    const url = 'https://jdg.irfan.bond/' + path
+    Linking.openURL(url).catch(() => Alert.alert('Open this address in your browser', url))
+  }
+  return (
+    <View style={layout.stack}>
+      <Button kind="outline" title="Privacy policy" onPress={() => open('privacy')} />
+      <Button kind="outline" title="Delete account" onPress={() => open('delete-account')} />
+    </View>
+  )
+}
+
 function SignedOut({ back }: { back: boolean }) {
   const [open, setOpen] = useState(false)
   const path = usePathname()
@@ -172,6 +185,7 @@ function SignedOut({ back }: { back: boolean }) {
             <Button title="Sign in" onPress={() => setOpen(true)} />
           </View>
         </View>
+        {path === '/profile' && <PrivacyLinks />}
       </Page>
       {open && (
         <Modal animationType="slide" onRequestClose={close}>
@@ -259,6 +273,7 @@ function Account() {
         disabled={busy}
       />
       {error && <Copy variant="error">Could not sign out. Please try again.</Copy>}
+      <PrivacyLinks />
     </Page>
   )
 }
