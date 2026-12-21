@@ -20,9 +20,26 @@ const slides = [
   ['Pearl Reverie', 'Baroque pearl drops with sculpted gold ribbons'],
   ['Ruby Heritage', 'Ruby and gold jhumka earrings with beaded edges'],
 ]
+const steps = [
+  {
+    Icon: PenLine,
+    title: 'Describe your idea',
+    text: 'Choose a style, metal and stone, or write your own prompt.',
+  },
+  {
+    Icon: Sparkles,
+    title: 'Generate a design',
+    text: 'See your description take shape as a pair of AI-generated earrings.',
+  },
+  {
+    Icon: Bookmark,
+    title: 'Save your favourites',
+    text: 'Revisit your history, refine a prompt or download a PNG.',
+  },
+]
+
 export function Home() {
   const [position, move] = useState(0)
-  const [direction, setDirection] = useState(1)
   const [preference] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)'))
   const [reduced, setReduced] = useState(preference.matches)
   useEffect(() => {
@@ -34,27 +51,20 @@ export function Home() {
   const slide = ((position % slides.length) + slides.length) % slides.length
   useEffect(() => {
     if (paused || reduced) return
-    const timer = window.setTimeout(() => {
-      setDirection(1)
-      move((i) => i + 1)
-    }, 3500)
+    const timer = window.setTimeout(() => move((i) => i + 1), 7000)
     return () => window.clearTimeout(timer)
   }, [position, paused, reduced])
   return (
     <>
       <section className="hero" aria-label="Jewellery collections" aria-roledescription="carousel">
-        <AnimatePresence initial={false} custom={direction}>
+        <AnimatePresence initial={false}>
           <m.img
             key={position}
-            custom={direction}
-            variants={{
-              enter: (n: number) => ({ x: n * 100 + '%' }),
-              leave: (n: number) => ({ x: -n * 100 + '%' }),
-            }}
-            initial="enter"
-            animate={{ x: '0%' }}
-            exit="leave"
-            transition={{ duration: reduced ? 0 : 0.95, ease: [0.65, 0, 0.25, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { delay: reduced ? 0 : 1.25, duration: 0 } }}
+            transition={{ duration: reduced ? 0 : 1.25, ease: 'easeInOut' }}
+            style={{ animationPlayState: paused ? 'paused' : 'running' }}
             src={'/hero' + slide + '.png'}
             alt={slides[slide][1]}
           />
@@ -77,7 +87,7 @@ export function Home() {
                   Start designing
                 </Link>
               </Button>
-              <Link className="textlink" to="/gallery">
+              <Link className="btn heroGallery" to="/gallery">
                 Explore gallery <ArrowUpRight size={17} />
               </Link>
             </div>
@@ -100,15 +110,14 @@ export function Home() {
               )}
             </div>
             <div className="flex items-center gap-3">
-              <em aria-live={paused || reduced ? 'polite' : 'off'}>{slides[slide][0]}</em>
+              <em aria-live={paused || reduced ? 'polite' : 'off'}>
+                <span key={position}>{slides[slide][0]}</span>
+              </em>
               {[-1, 1].map((n) => (
                 <button
                   key={n}
                   aria-label={n === 1 ? 'Next collection' : 'Previous collection'}
-                  onClick={() => {
-                    setDirection(n)
-                    move((i) => i + n)
-                  }}
+                  onClick={() => move((i) => i + n)}
                 >
                   {n === 1 ? <ArrowRight /> : <ArrowLeft />}
                 </button>
@@ -118,37 +127,30 @@ export function Home() {
         </div>
       </section>
       <Gallery preview />
-      <section id="process" className="tint">
+      <section id="process" aria-labelledby="process-title">
         <div className="wrap blockSpace">
           <div className="label">How it works</div>
-          <h2>From idea to earrings</h2>
-          <div className="steps">
-            {[
-              [
-                PenLine,
-                'Describe your idea',
-                'Choose a style, metal and stone, or write your own prompt.',
-              ],
-              [
-                Sparkles,
-                'Generate a design',
-                'See your description take shape as a pair of AI-generated earrings.',
-              ],
-              [
-                Bookmark,
-                'Save your favourites',
-                'Revisit your history, refine a prompt or download a PNG.',
-              ],
-            ].map(([Icon, title, text]) => (
-              <article key={String(title)}>
-                <div className="stepIcon">
+          <h2 id="process-title">From idea to <em>earrings</em></h2>
+          <ol className="steps">
+            {steps.map(({ Icon, title, text }, index) => (
+              <m.li
+                key={title}
+                initial={reduced ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: reduced ? 0 : 0.7, delay: reduced ? 0 : index * 0.13, ease: 'easeOut' }}
+              >
+                <div className="stepIcon" aria-hidden="true">
                   <Icon />
                 </div>
-                <h3>{String(title)}</h3>
-                <p>{String(text)}</p>
-              </article>
+                <div>
+                  <span className="stepNumber">Step 0{index + 1}</span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </m.li>
             ))}
-          </div>
+          </ol>
           <Button asChild>
             <Link to="/studio">
               Open the studio <ArrowRight />
@@ -162,23 +164,35 @@ export function Home() {
 export function Gallery({ preview = false }: { preview?: boolean }) {
   const [active, select] = useState<(typeof gallery)[number]>()
   return (
-    <section className="wrap blockSpace">
-      <div className="row sectionHead">
+    <section className={preview ? 'featured blockSpace' : 'wrap blockSpace'}>
+      <div className={preview ? 'wrap row sectionHead' : 'row sectionHead'}>
         <div>
           <div className="label">
             <Gem size={16} /> {preview ? 'Selected works' : 'Inspiration'}
           </div>
-          <h2>{preview ? 'Featured designs' : 'Design gallery'}</h2>
+          <h2>
+            {preview ? (
+              <>Featured <em>designs</em></>
+            ) : (
+              'Design gallery'
+            )}
+          </h2>
         </div>
         {preview && (
-          <Link className="textlink" to="/gallery">
+          <Link className="btn viewDesigns" to="/gallery">
             View all designs <ArrowRight />
           </Link>
         )}
       </div>
-      <div className="gridCards">
+      <div className={preview ? 'wrap gridCards' : 'gridCards'}>
         {gallery.slice(0, preview ? 4 : undefined).map((item) => (
-          <button key={item.src} className="sample" onClick={() => select(item)}>
+          <button
+            key={item.src}
+            className={preview ? 'featuredCard' : 'sample'}
+            aria-haspopup="dialog"
+            onClick={() => select(item)}
+            style={preview ? { backgroundImage: `url(${item.src})` } : undefined}
+          >
             <div>
               <img loading="lazy" src={item.src} alt={item.prompt} />
             </div>
