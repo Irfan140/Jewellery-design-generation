@@ -23,6 +23,7 @@ const Auth = lazy(() => import('./features/Auth').then((m) => ({ default: m.Auth
 const Library = lazy(() => import('./features/Library').then((m) => ({ default: m.Library })))
 const Profile = lazy(() => import('./features/Library').then((m) => ({ default: m.Profile })))
 const Studio = lazy(() => import('./features/Studio').then((m) => ({ default: m.Studio })))
+import { GlassLens } from './components/GlassLens'
 import { Button } from './components/ui'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
@@ -61,7 +62,7 @@ function Private() {
 }
 function Brand() {
   return (
-    <Link to="/" className="brand">
+    <Link to="/" className="brand" aria-label="JDG home">
       <img src="/mark.svg" width="36" alt="" />
       JDG
     </Link>
@@ -101,6 +102,7 @@ function App() {
   return (
     <>
       <header
+        className={pathname === '/' ? 'overHero' : undefined}
         onKeyDown={(e) => {
           if (open && e.key === 'Escape') {
             menu(false)
@@ -109,6 +111,7 @@ function App() {
         }}
       >
         <div className="wrap row">
+          <GlassLens />
           <Brand />
           <nav id="site-navigation" aria-label="Main" className={open ? 'open' : ''}>
             {Object.entries(links).map(([url, title]) => (
