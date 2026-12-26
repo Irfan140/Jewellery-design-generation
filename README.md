@@ -1,8 +1,12 @@
-# Jewellery design generation using Generative AI
+# JDG Studio · AI earring design
 
 **JDG** is a final-year project that uses Stable Diffusion 1.5 and a LoRA adapter to turn text descriptions into earring concepts. Start from a gallery example or write a prompt, then compare designs, save favourites and download PNGs. The images are visual concepts that require a jeweller’s review before manufacture.
 
 [Open JDG](https://jdg.irfan.bond) · [Release notes](CHANGELOG.md) · [Model v1.0.0](https://huggingface.co/Irfan140/JDG-SD15-LoRA/tree/v1.0.0)
+
+[Run locally](#run-jdg-locally) · [Mobile setup](#run-the-mobile-app) · [Architecture](#production-architecture) · [Training and evaluation](#research-workflow) · [Contribute](CONTRIBUTING.md)
+
+**Trying JDG for the first time?** Start with the local mock demo. It uses saved images so you can test sign-in, generation and history without a GPU. Live mode generates new designs and uses Modal credits.
 
 ![JDG home page with the design studio and featured earrings](report/figures/jdg-home.jpg)
 
@@ -21,6 +25,21 @@
 
 ## Production architecture
 
+```mermaid
+flowchart LR
+    Web["React studio on Vercel"] -->|HTTPS| Proxy["Caddy on Lightsail"]
+    Mobile["Expo mobile app"] -->|HTTPS| Proxy
+    Proxy --> API["Express API"]
+    API -->|Sessions, designs and usage| DB["Neon PostgreSQL"]
+    API -->|Private images and previews| Storage["Cloudflare R2"]
+    API -->|Prompt and settings| Service["FastAPI on Modal"]
+    Service --> GPU["SD 1.5 + LoRA"]
+    GPU -->|Generated PNG| Service
+    Service -->|Image and seed| API
+```
+
+Only Express calls the inference API on behalf of the clients. In a local mock run, Express uses local PostgreSQL for metadata and images, and FastAPI returns a saved PNG selected by seed.
+
 Vercel serves the React studio at [jdg.irfan.bond](https://jdg.irfan.bond). The web and Expo clients use the Express API at `https://jdg-backend.irfan.bond`. Caddy terminates HTTPS on AWS Lightsail and forwards requests over a private Docker network to `jdg-backend:4100`.
 
 1. Express checks the Better Auth session, validates the design settings and reserves a live generation attempt against account and studio limits.
@@ -33,7 +52,14 @@ Vercel builds the web app from `main`. For backend changes on `main`, [GitHub Ac
 
 ### First setup
 
-On Linux or macOS, install Bun, Node.js 22.13+, Docker with Compose, uv and OpenSSL. For the local mock demo you can skip the training dataset, model weights, Google OAuth and Modal account.
+On Linux or macOS, install Bun 1.4.5, Node.js 22.13+, Docker with Compose, uv and OpenSSL. For the local mock demo you can skip the training dataset, model weights, Google OAuth and Modal account.
+
+Clone the repository if you need a working copy.
+
+```sh
+git clone https://github.com/Irfan140/jdg-studio.git
+cd jdg-studio
+```
 
 From the repository root, install the dependencies and create the backend configuration.
 
@@ -57,6 +83,16 @@ Start Docker and stop any separately running JDG terminals first. Choose one com
 | `bun run dev:live` | Existing Modal service from the backend .env. Requires Internet and uses credits when generating designs. |
 
 Wait for **JDG ready**, then visit [localhost:5173](http://localhost:5173). Express listens on port 4100. Both modes share the local database, including accounts and design history. Mock images depend on the seed and ignore prompt text. Use live mode for a new prompt-driven design.
+
+### Verify the mock demo
+
+1. Open the gallery while signed out. Choose a design to open in the studio.
+2. Sign in with a local test account or create one with email and password. Confirm the studio kept the prompt and seed.
+3. Generate a design, open History and download the PNG. Refresh the page and check that the design is still there.
+
+If startup stalls, check [API health](http://localhost:4100/health) and [mock service health](http://127.0.0.1:8000/health). The launcher waits for the mock service before starting Express.
+
+### Stop or change ports
 
 Press Ctrl+C before switching modes. PostgreSQL stays running. To stop it separately, run `docker compose --env-file .env.development stop postgres` from `application/backend`. The launcher leaves saved .env.development files unchanged. It starts Compose, generates Prisma Client and applies pending migrations to the local ringfir database on port 5433.
 
@@ -82,12 +118,14 @@ testing on a different network.
 
 ## Research workflow
 
-Run the following from the repository root in a Python environment with the training dependencies installed.
+Use a separate Python 3.11+ environment for [training and evaluation](training/README.md). For a fresh setup, start at the repository root. Skip the venv creation step if you already have a training environment. The dataset check requires local images.
 
 ```sh
 cd training
-python train.py --check
-python -m unittest discover -s tests
+uv venv --python 3.13
+uv pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/python train.py --check
 ```
 
 The data check expects `data/ringfir_captioned/metadata.jsonl` and its images at the repository root. Set `RINGFIR_ROOT` or pass `--data` to override that location. Keep local tracking secrets in the ignored `training/.env`. See [the training environment template](training/.env.example).
