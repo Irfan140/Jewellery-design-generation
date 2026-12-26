@@ -4,11 +4,11 @@ numpy>=1.26
 Pillow>=10
 PyYAML>=6
 python-dotenv>=1
-diffusers==0.35.2
-transformers==4.57.3
-peft==0.17.1
+diffusers==0.43.0
+transformers==5.27.1
+peft==0.22.0
 accelerate>=1.1,<2
-huggingface-hub>=0.34,<1
+huggingface-hub>=2.8,<3
 safetensors>=0.4
 mlflow>=2.16,<4
 optuna>=3.6,<5
