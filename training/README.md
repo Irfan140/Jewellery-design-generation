@@ -4,6 +4,8 @@ Train a Stable Diffusion 1.5 attention LoRA on the cleaned RingFIR earring image
 
 Run local commands from `training/` after running `cd training` at the repository root. Data stays in `../data/`. Tracking can use `training/.env` (copy `.env.example` inside `training/` to get started). The original 1,200-step adapter is the [selected default](evaluation/finalists/README.md).
 
+Active training and evaluation require Python 3.11 or newer. Use a fresh environment when upgrading from Transformers 4.
+
 ## Kaggle quick start
 
 Run `python kaggle/build.py --data` to generate the upload ZIP from `../data/ringfir_captioned/`.
