@@ -4,7 +4,7 @@ numpy>=1.26
 Pillow>=10
 PyYAML>=6
 python-dotenv>=1
-diffusers==0.35.2
+diffusers==0.38.0
 transformers==4.57.3
 peft==0.17.1
 accelerate>=1.1,<2
