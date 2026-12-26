@@ -24,13 +24,13 @@
     "build:production:all": "eas build --platform all --profile production"
   },
   "dependencies": {
-    "@better-auth/expo": "1.7.7",
+    "@better-auth/expo": "1.7.32",
     "@expo-google-fonts/cormorant-garamond": "^0.4.0",
     "@expo-google-fonts/inter": "^0.4.0",
     "@expo/metro-runtime": "~55.0.12",
     "@react-native-google-signin/google-signin": "^16.1.5",
     "@tanstack/react-query": "^5.90.0",
-    "better-auth": "1.7.7",
+    "better-auth": "1.7.32",
     "expo": "~55.0.32",
     "expo-constants": "~55.0.17",
     "expo-dev-client": "~55.0.41",
