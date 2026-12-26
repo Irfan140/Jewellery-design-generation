@@ -18,7 +18,7 @@ def add(source, markdown=False):
 add("""# RingFIR · Quantitative evaluation
 Attach the extracted ringfir_metrics_input dataset and enable Internet. A GPU is optional. The notebook scores existing PNGs. No adapter weights, training images or MLflow secrets are required. Download the final ZIP.""", True)
 add('''import sys, subprocess
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==4.57.3", "huggingface-hub>=0.34,<1"], check=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==5.27.1", "huggingface-hub>=2.8,<3"], check=True)
 import torch
 if tuple(map(int, torch.__version__.split(".")[:2])) < (2,6):
     raise RuntimeError("Choose a Kaggle image with PyTorch >= 2.6 for CLIP weight loading")

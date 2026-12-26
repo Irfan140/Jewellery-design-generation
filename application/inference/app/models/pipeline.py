@@ -42,8 +42,7 @@ def load_pipeline(weights: Path):
     if not torch.cuda.is_available():
         raise GPUUnavailable("Live inference requires CUDA")
 
-    # Download one consistent snapshot. Diffusers 0.35 uses torch_dtype, while
-    # Transformers 4.57 expects dtype for both CLIP models.
+    # Use one snapshot and pass each library its own dtype argument.
     folder = Path(StableDiffusionPipeline.download(BASE, use_safetensors=True))
     config = StableDiffusionPipeline.load_config(str(folder))
     library, name = config["scheduler"]
