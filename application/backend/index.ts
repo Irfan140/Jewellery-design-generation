@@ -40,11 +40,9 @@ try {
   await db.$queryRaw`SELECT 1`
   await auth.$context
   const server = createServer(app)
-  server.once('listening', () =>
-    logger.info({ port: env.PORT, mode: env.INFERENCE_MODE }, 'Backend ready'),
-  )
+  server.once('listening', () => logger.info('Backend ready'))
   server.on('error', (error: NodeJS.ErrnoException) => {
-    logger.fatal({ code: error.code, message: error.message, port: env.PORT }, 'Listen failed')
+    logger.fatal(error.code === 'EADDRINUSE' ? 'Listen failed: port in use' : 'Listen failed')
     process.exit(1)
   })
   server.listen(env.PORT)
