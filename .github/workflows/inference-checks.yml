@@ -1,0 +1,32 @@
+name: Inference checks
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inference-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  inference:
+    name: Inference mock tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: application/inference
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: astral-sh/setup-uv@v7
+      - run: uv venv --python 3.13
+      - run: uv pip install -r pyproject.toml --extra deploy
+      - run: .venv/bin/python -m unittest discover -s tests -v
